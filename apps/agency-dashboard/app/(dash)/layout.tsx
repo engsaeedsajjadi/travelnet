@@ -16,6 +16,7 @@ import {
   Ticket,
   Truck,
   Users,
+  Wallet,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -32,6 +33,7 @@ const NAV: NavItem[] = [
   { href: "/marketplace/partnerships", label: "همکاری‌ها", icon: Handshake },
   { href: "/marketplace/rfqs", label: "استعلام‌ها", icon: FileQuestion },
   { href: "/bookings", label: "رزروها", icon: Ticket },
+  { href: "/finance", label: "کیف پول و پرداخت‌ها", icon: Wallet },
   { href: "/notifications", label: "اعلان‌ها", icon: Bell },
   { href: "/supplier", label: "پنل تأمین‌کننده", icon: Package },
 ];

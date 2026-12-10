@@ -61,6 +61,7 @@ def product(
     *,
     visibility: str = "public",
     units: int | None = 5,
+    day: date = DAY,
     **kw: Any,
 ) -> tuple[str, str | None]:
     body = {
@@ -101,7 +102,7 @@ def product(
             json={
                 "unit_code": "DBL",
                 "unit_name": "دوتخته",
-                "service_date": DAY.isoformat(),
+                "service_date": day.isoformat(),
                 "total_units": units,
             },
         )
@@ -115,9 +116,9 @@ def inventory(sup: Actor, pid: str) -> dict[str, Any]:
     return dict(rows[0])
 
 
-def body(pid: str, n: int = 2, units: int = 1, **kw: Any) -> dict[str, Any]:
+def body(pid: str, n: int = 2, units: int = 1, day: date = DAY, **kw: Any) -> dict[str, Any]:
     return {
-        "items": [{"product_id": pid, "service_date": DAY.isoformat(), "units": units}],
+        "items": [{"product_id": pid, "service_date": day.isoformat(), "units": units}],
         "adults": n,
         "passengers": pax(n),
         **kw,

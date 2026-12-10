@@ -108,13 +108,36 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - Frontend unit: 40 passed; E2E agency + admin: 8 passed
 - Live smoke (dev DB, data labelled «داده آزمون»): instant booking of 2 rooms confirmed from allotment → request booking pending → supplier confirms with its own reference → agency gets cancellation quote (10%) and cancels → admin sees both
 
-## Next: Phase 6 — Finance (exact tasks)
+## Phase 6 — Finance [x]
 
-1. Double-entry ledger (accounts, journal entries, lines; integer minor units; balanced-entry DB constraint); agency wallet / credit line.
-2. Payment intents against a booking through the configured gateway adapter (sandbox by default); verify callback server-side and idempotently; a payment never changes booking status.
-3. Commission and supplier payable from contract/partnership bps at confirmation; settlement batches per supplier settlement_days.
-4. Refunds driven by the cancellation penalty snapshot; invoices with Iranian tax fields (to be confirmed with the user's accountant).
-5. Reconciliation report and immutable financial audit trail.
-6. Tests: balanced entries, double-callback idempotency, refund ≤ paid, tenant isolation.
+- [x] Double-entry ledger (`ledger_accounts`, `journal_entries`, `journal_lines`) in integer minor units; balances are always computed from lines (no balance column)
+- [x] Deferred constraint triggers: every entry balances; no account goes below its floor (wallet: −credit limit; payables/clearing may go negative). Entries, lines and payouts are append-only (no UPDATE/DELETE grant); only `credit_limit` is updatable on accounts
+- [x] Exactly-once posting by unique `source_key`; account rows locked in id order (no deadlocks, no double spend)
+- [x] Agency wallet: gateway top-up, statement, credit limit set by finance staff (audited with reason)
+- [x] Booking payment from wallet (immediate) or gateway (redirect). Gateway callback trusts nothing from the browser: server-side verify, row lock, only `pending` payments are processed. Payment never confirms a booking
+- [x] Commission snapshot at booking: platform bps + settlement days from the supplier contract, agency bps from the active partnership (B2B). Recognition only when a booking is confirmed AND paid: unearned → supplier payable (net) + commission revenue + agency wallet (partnership commission)
+- [x] Close of a paid booking (cancel / reject / expire): penalty kept, refund reverses each share proportionally; B2B refunds to wallet, B2C refunds queued for the gateway (`python -m app.cli process-refunds` or admin button; marked `processing` and committed before the gateway is called)
+- [x] Overpayment (gateway completes after the booking was paid or closed) is credited back, never lost
+- [x] PSP settlement (gateway → bank) and supplier payouts are **records of real bank transfers** with a unique bank reference; payouts limited to the due amount (service date + settlement days). TravelNet never initiates or simulates transfers
+- [x] Admin finance desk: books overview + trial balance, refund queue, PSP settlement, supplier positions + payout, credit limits, journal entries
+- [x] UI: agency `/finance` (wallet, top-up, statement, payments) and pay buttons on booking detail; supplier `/supplier/finance`; admin `/finance`. Sandbox clearly labelled
+- [ ] Invoices with Iranian tax fields (VAT, سامانه مودیان) → needs the user's accountant (B-07)
+- [ ] Real PSP adapter → needs PSP contract (B-01)
+- [ ] Automatic collection of a penalty on an unpaid confirmed booking (today it is shown, not collected)
+
+## Test results (2026-12-10, Phase 6)
+
+- API: 153 passed (15 new finance tests: top-up + double callback, idempotency conflict, wallet pay + recognition, insufficient funds + credit limit, concurrent wallet spend, gateway pay + supplier confirm + partnership commission + penalty split, failed/cancelled payments, reject refund, overpayment, B2C gateway refund via CLI, PSP settlement + payout limits and duplicates, tenant isolation + RBAC + raw RLS, append-only grants, DB-level unbalanced/overdraft rejection); ruff, mypy, `alembic check` clean
+- Frontend unit: 45 passed; lint, typecheck, prettier clean
+- Live smoke (dev DB): agency tops up through the sandbox gateway page → returns with a verified banner → pays a booking from the wallet → supplier sees its net share → admin sees balanced books
+
+## Next: Phase 7 — Subscriptions, CRM, support (exact tasks)
+
+1. Subscription plans (agency/supplier), lifecycle (trial → active → past_due → cancelled), plan limits enforced server-side; billing through the ledger and the configured gateway.
+2. Subscription invoices (numbering, Jalali dates); tax fields wait for the accountant's answer (B-07).
+3. CRM for agencies: customers, contacts, notes, assignments; tenant-owned with RLS; links to bookings.
+4. Support tickets (agency/supplier/customer ↔ platform), messages, attachments, SLA status.
+5. Disputes on bookings with evidence files and a platform decision; financial outcome posted as ledger entries.
+6. Tests: ownership policies, plan limits, ticket isolation, dispute → ledger consistency.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

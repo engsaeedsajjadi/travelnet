@@ -26,6 +26,13 @@ from app.modules.catalog.router import (
     supplier_catalog_router,
 )
 from app.modules.documents.router import documents_router
+from app.modules.finance.router import (
+    admin_finance_router,
+    agency_finance_router,
+    customer_finance_router,
+    payments_router,
+    supplier_finance_router,
+)
 from app.modules.identity.router import admin_users_router, auth_router, users_router
 from app.modules.integrations.router import admin_integrations_router, integrations_router
 from app.modules.marketplace.router import (
@@ -90,6 +97,11 @@ def create_app() -> FastAPI:
         customer_bookings_router,
         supplier_bookings_router,
         admin_bookings_router,
+        agency_finance_router,
+        customer_finance_router,
+        payments_router,
+        supplier_finance_router,
+        admin_finance_router,
     ):
         api.include_router(r)
     app.include_router(api)

@@ -177,6 +177,13 @@ const MESSAGES: Record<string, string> = {
   price_lock_not_found: "قیمت قفل‌شده پیدا نشد.",
   product_not_found: "محصول پیدا نشد یا برای شما قابل فروش نیست.",
   supplier_unavailable: "این تأمین‌کننده فعلاً رزرو نمی‌پذیرد.",
+  insufficient_funds: "موجودی کیف پول (با احتساب سقف اعتبار) کافی نیست.",
+  already_paid: "این رزرو قبلاً پرداخت شده است.",
+  nothing_to_pay: "مبلغی برای پرداخت وجود ندارد.",
+  payment_not_found: "پرداخت پیدا نشد.",
+  refund_not_found: "بازپرداخت پیدا نشد.",
+  exceeds_balance: "مبلغ بیشتر از مانده قابل تسویه است.",
+  duplicate_reference: "این شماره پیگیری بانکی قبلاً ثبت شده است.",
 };
 
 export function errorMessage(err: unknown): string {

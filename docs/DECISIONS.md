@@ -126,3 +126,13 @@ app.is_platform = 'on'`. Services additionally filter by agency explicitly (defe
 - **Payment is not confirmation.** `payment_status` is independent of `status`; nothing in Phase 5 moves money.
 - **Snapshots.** Items copy title, price lines and cancellation rules at booking time, so later catalogue edits do not change existing bookings.
 - **Expiry** is lazy (on list/detail reads, `FOR UPDATE SKIP LOCKED`) plus a CLI job for cron; correctness does not depend on the job.
+
+## ADR-016 Finance ledger
+
+- **Double entry, integer rials.** Every money movement is one balanced journal entry. Balances are sums of lines, never stored. DB constraint triggers (deferred, checked again before commit) reject an unbalanced entry or an account going below its floor, so a bug in the app cannot break the books.
+- **Money map.** Top-up: gateway_clearing → agency wallet. Pay from wallet: wallet → unearned. Pay on gateway: gateway_clearing → unearned. Recognition (confirmed AND paid): unearned → supplier payable (net) + commission revenue (contract bps) + agency wallet (partnership bps). Close of a paid booking: penalty kept, the refund reverses each share in proportion (or releases unearned) to the agency wallet (B2B) or refunds_payable (B2C). Gateway refund: refunds_payable → gateway_clearing. PSP settlement: gateway_clearing → bank. Supplier payout: supplier payable → bank.
+- **Commission semantics.** Snapshotted on the booking at creation. The partnership commission is what the agency earns on sales with that supplier (as documented in Phase 4), so it is credited to the agency wallet at recognition.
+- **Payment ≠ confirmation.** Gateway results are verified server-side, once (row lock, `pending` only). A payment that arrives after the booking was paid or closed is an overpayment and is returned.
+- **Refunds.** B2B always to the wallet (instant, no gateway risk). B2C through the gateway in a separate step that is committed as `processing` before the gateway call, so a crash can never refund twice.
+- **Payouts are records only.** TravelNet never initiates or simulates a bank transfer; staff record a transfer already made, with its bank reference (unique), limited to what is due.
+- **Unpaid penalties** on an unpaid confirmed booking are shown but not collected automatically (needs a collection policy decision).

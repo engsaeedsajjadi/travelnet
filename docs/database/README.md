@@ -80,6 +80,19 @@ erDiagram
   bookings ||--|{ booking_events : "append-only"
 ```
 
+```mermaid
+erDiagram
+  ledger_accounts ||--o{ journal_lines : ""
+  journal_entries ||--|{ journal_lines : "balanced"
+  bookings ||--o{ journal_entries : ""
+  payments ||--o{ journal_entries : ""
+  bookings ||--o{ payments : ""
+  bookings ||--o{ refunds : ""
+  payments |o--o{ refunds : ""
+  suppliers ||--o{ supplier_payouts : ""
+  supplier_payouts ||--|| journal_entries : ""
+```
+
 ## Data dictionary
 
 | Table                                  | Purpose                                        | Key constraints                                                 | RLS                                          |
@@ -119,6 +132,12 @@ erDiagram
 | booking_items | Snapshot of product, price lines and cancellation rules; held_units on inventory | amount ≥ 0, units ≥ 0 | via booking; no UPDATE/DELETE grant |
 | booking_passengers | Passenger with AES-GCM encrypted document; last4 in clear | pax/document type checks | via booking; no UPDATE/DELETE grant |
 | booking_events | Append-only status history with actor side | actor_side check | via booking; no UPDATE/DELETE grant |
+| ledger_accounts | Platform, agency wallet and supplier payable accounts; credit_limit | unique code, owner/kind/side checks | yes (owner tenant, platform); only credit_limit updatable |
+| journal_entries | One balanced posting | unique reference, unique source_key (exactly-once), kind check | yes (platform; parties via own lines); no UPDATE/DELETE grant |
+| journal_lines | Debit or credit on one account | exactly one side > 0; deferred triggers: entry balanced, account ≥ floor | same; no UPDATE/DELETE grant |
+| payments | Gateway payment attempt (top-up or booking) | amount > 0, unique (gateway, gateway_ref), unique (created_by, idempotency_key) | yes (payer agency/user, platform); no DELETE grant |
+| refunds | Refund to wallet or via gateway | unique (booking, reason_key), method/status checks | yes (parties, platform); no DELETE grant |
+| supplier_payouts | Record of a real bank transfer to a supplier | unique bank_reference, amount > 0 | yes (supplier, platform); no UPDATE/DELETE grant |
 
 ## RLS helper functions
 

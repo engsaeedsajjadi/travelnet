@@ -19,6 +19,7 @@ class P(StrEnum):
     AGENCY_DOCUMENTS_MANAGE = "agency.documents.manage"
     AGENCY_AUDIT_READ = "agency.audit.read"
     AGENCY_FINANCE_READ = "agency.finance.read"
+    AGENCY_FINANCE_MANAGE = "agency.finance.manage"
     AGENCY_BOOKINGS_MANAGE = "agency.bookings.manage"
     AGENCY_CRM_MANAGE = "agency.crm.manage"
     AGENCY_MARKETPLACE_READ = "agency.marketplace.read"
@@ -36,6 +37,7 @@ class P(StrEnum):
     SUPPLIER_PARTNERSHIPS_MANAGE = "supplier.partnerships.manage"
     SUPPLIER_OFFERS_MANAGE = "supplier.offers.manage"
     SUPPLIER_BOOKINGS_MANAGE = "supplier.bookings.manage"
+    SUPPLIER_FINANCE_READ = "supplier.finance.read"
     # platform scope
     ADMIN_USERS_READ = "admin.users.read"
     ADMIN_USERS_MANAGE = "admin.users.manage"
@@ -83,6 +85,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.AGENCY_BOOKINGS_MANAGE,
             P.AGENCY_CRM_MANAGE,
             P.AGENCY_FINANCE_READ,
+            P.AGENCY_FINANCE_MANAGE,
             P.AGENCY_MARKETPLACE_READ,
             P.AGENCY_PARTNERSHIPS_MANAGE,
             P.AGENCY_RFQ_MANAGE,
@@ -109,6 +112,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.AGENCY_READ,
             P.AGENCY_MEMBERS_READ,
             P.AGENCY_FINANCE_READ,
+            P.AGENCY_FINANCE_MANAGE,
         ],
     ),
     "platform_super_admin": (
@@ -178,6 +182,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.SUPPLIER_PARTNERSHIPS_MANAGE,
             P.SUPPLIER_OFFERS_MANAGE,
             P.SUPPLIER_BOOKINGS_MANAGE,
+            P.SUPPLIER_FINANCE_READ,
         ],
     ),
     "supplier_operator": (

@@ -199,6 +199,27 @@ export function BookingDetail({
               <dt className="text-fg-muted">ثبت</dt>
               <dd>{formatJalaliDateTime(b.created_at)}</dd>
             </div>
+            {b.paid_amount > 0 ? (
+              <div>
+                <dt className="text-fg-muted">پرداخت‌شده</dt>
+                <dd>
+                  {formatMoney({ amount: b.paid_amount, currency: b.currency })}
+                  {b.payment_method === "wallet" ? " (کیف پول)" : " (درگاه)"}
+                </dd>
+              </div>
+            ) : null}
+            {b.refunded_amount > 0 ? (
+              <div>
+                <dt className="text-fg-muted">بازگشت داده‌شده</dt>
+                <dd>{formatMoney({ amount: b.refunded_amount, currency: b.currency })}</dd>
+              </div>
+            ) : null}
+            {scope === "agency" && b.agency_commission ? (
+              <div>
+                <dt className="text-fg-muted">کمیسیون همکاری آژانس</dt>
+                <dd>{formatMoney({ amount: b.agency_commission, currency: b.currency })}</dd>
+              </div>
+            ) : null}
             {b.supplier_reference ? (
               <div>
                 <dt className="text-fg-muted">کد تأیید تأمین‌کننده</dt>

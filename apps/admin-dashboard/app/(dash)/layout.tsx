@@ -5,6 +5,7 @@ import { Skeleton } from "@travelnet/ui";
 import { DashboardShell, api, type NavItem } from "@travelnet/ui/app";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Landmark,
   Building2,
   Factory,
   Handshake,
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { href: "/catalog", label: "بررسی محصولات", icon: PackageCheck },
   { href: "/marketplace", label: "بازارگاه و استعلام‌ها", icon: Handshake },
   { href: "/bookings", label: "رزروها", icon: Ticket },
+  { href: "/finance", label: "مالی و تسویه", icon: Landmark },
   { href: "/integrations", label: "یکپارچه‌سازی‌ها", icon: Plug },
   { href: "/users", label: "مدیریت کاربران", icon: Users },
   { href: "/audit", label: "گزارش‌های ممیزی", icon: ScrollText },

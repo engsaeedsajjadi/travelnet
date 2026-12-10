@@ -56,7 +56,8 @@ class Booking(UUIDPk, Timestamps, Base):
             "status <> 'confirmed' OR confirmed_at IS NOT NULL", name="confirmed_consistent"
         ),
         CheckConstraint(
-            "payment_status IN ('unpaid','pending','paid','refunded')", name="payment_valid"
+            "payment_status IN ('unpaid','paid','partially_refunded','refunded')",
+            name="payment_valid",
         ),
         CheckConstraint(
             "cancellation_penalty IS NULL OR (cancellation_penalty >= 0 "
@@ -64,6 +65,20 @@ class Booking(UUIDPk, Timestamps, Base):
             name="penalty_range",
         ),
         CheckConstraint("adults >= 0 AND children >= 0 AND infants >= 0", name="pax_nonneg"),
+        CheckConstraint(
+            "paid_amount >= 0 AND paid_amount <= total_amount "
+            "AND refunded_amount >= 0 AND refunded_amount <= paid_amount",
+            name="money_range",
+        ),
+        CheckConstraint(
+            "platform_commission_bps BETWEEN 0 AND 10000 AND agency_commission_bps BETWEEN 0 "
+            "AND 10000 AND platform_commission_bps + agency_commission_bps <= 10000",
+            name="commission_range",
+        ),
+        CheckConstraint(
+            "payment_method IS NULL OR payment_method IN ('wallet','gateway')",
+            name="payment_method_valid",
+        ),
         Index("ix_bookings_agency", "agency_id", "created_at"),
         Index("ix_bookings_supplier", "supplier_id", "status", "created_at"),
         Index("ix_bookings_customer", "customer_user_id", "created_at"),
@@ -90,7 +105,21 @@ class Booking(UUIDPk, Timestamps, Base):
     )
     status: Mapped[str] = mapped_column(String(20), nullable=False)
     confirmation_source: Mapped[str | None] = mapped_column(String(12))
-    payment_status: Mapped[str] = mapped_column(String(10), nullable=False, server_default="unpaid")
+    payment_status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="unpaid")
+    payment_method: Mapped[str | None] = mapped_column(String(8))
+    paid_amount: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+    refunded_amount: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+    # Snapshots taken when the booking is created (Phase 6, ADR-016)
+    platform_commission_bps: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0"
+    )
+    agency_commission_bps: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    settlement_days: Mapped[int] = mapped_column(Integer, nullable=False, server_default="7")
+    # Set once revenue is recognised (booking confirmed AND paid)
+    recognized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    supplier_net: Mapped[int | None] = mapped_column(BigInteger)
+    platform_commission: Mapped[int | None] = mapped_column(BigInteger)
+    agency_commission: Mapped[int | None] = mapped_column(BigInteger)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     total_amount: Mapped[int] = mapped_column(BigInteger, nullable=False)  # integer minor units
     adults: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")

@@ -194,6 +194,187 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/agencies/{agency_id}/credit-limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Admin Credit Limit */
+        put: operations["admin_credit_limit_api_v1_admin_finance_agencies__agency_id__credit_limit_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/agencies/{agency_id}/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Agency Wallet */
+        get: operations["admin_agency_wallet_api_v1_admin_finance_agencies__agency_id__wallet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Entries */
+        get: operations["admin_entries_api_v1_admin_finance_entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Overview */
+        get: operations["admin_overview_api_v1_admin_finance_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Payments */
+        get: operations["admin_payments_api_v1_admin_finance_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Payouts */
+        get: operations["admin_payouts_api_v1_admin_finance_payouts_get"];
+        put?: never;
+        /**
+         * Admin Record Payout
+         * @description Record a bank transfer to a supplier that was ALREADY made outside TravelNet (with its
+         *     bank reference). TravelNet never initiates or simulates transfers.
+         */
+        post: operations["admin_record_payout_api_v1_admin_finance_payouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/psp-settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin Psp Settlement
+         * @description Record money the gateway (PSP) actually deposited into TravelNet's bank account.
+         */
+        post: operations["admin_psp_settlement_api_v1_admin_finance_psp_settlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Refunds */
+        get: operations["admin_refunds_api_v1_admin_finance_refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/refunds/{refund_id}/process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin Process Refund
+         * @description Execute a pending (or retry a failed) gateway refund. Runs in its own transactions.
+         */
+        post: operations["admin_process_refund_api_v1_admin_finance_refunds__refund_id__process_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Supplier Positions */
+        get: operations["admin_supplier_positions_api_v1_admin_finance_suppliers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/integrations": {
         parameters: {
             query?: never;
@@ -707,6 +888,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agencies/current/bookings/{booking_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agency Pay Booking
+         * @description Pay a booking from the agency wallet (immediate) or on the gateway (redirect).
+         *     Paying never confirms a booking; it only changes its payment status.
+         */
+        post: operations["agency_pay_booking_api_v1_agencies_current_bookings__booking_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agencies/current/documents": {
         parameters: {
             query?: never;
@@ -811,6 +1013,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agencies/current/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Payments */
+        get: operations["agency_payments_api_v1_agencies_current_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/payments/{payment_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agency Verify Payment
+         * @description Ask the gateway again (e.g. the browser never came back from the payment page).
+         */
+        post: operations["agency_verify_payment_api_v1_agencies_current_payments__payment_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agencies/current/resubmit": {
         parameters: {
             query?: never;
@@ -822,6 +1061,61 @@ export interface paths {
         put?: never;
         /** Resubmit For Verification */
         post: operations["resubmit_for_verification_api_v1_agencies_current_resubmit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Wallet */
+        get: operations["agency_wallet_api_v1_agencies_current_wallet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/wallet/topups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agency Topup
+         * @description Start a wallet top-up on the configured gateway's hosted page. The wallet is credited
+         *     only after the gateway callback is verified server-side.
+         */
+        post: operations["agency_topup_api_v1_agencies_current_wallet_topups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/wallet/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Wallet Transactions */
+        get: operations["agency_wallet_transactions_api_v1_agencies_current_wallet_transactions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1452,6 +1746,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/bookings/{booking_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Customer Pay Booking */
+        post: operations["customer_pay_booking_api_v1_me_bookings__booking_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Payments */
+        get: operations["customer_payments_api_v1_me_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/cities": {
         parameters: {
             query?: never;
@@ -1771,6 +2099,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/suppliers/current/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Finance */
+        get: operations["supplier_finance_api_v1_suppliers_current_finance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/finance/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Transactions */
+        get: operations["supplier_transactions_api_v1_suppliers_current_finance_transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/suppliers/current/inventory/{inventory_id}": {
         parameters: {
             query?: never;
@@ -1991,6 +2353,23 @@ export interface paths {
          * @description Actions: accept (optionally with commission_bps), reject, cancel, terminate.
          */
         post: operations["supplier_partnership_action_api_v1_suppliers_current_partnerships__partnership_id___action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Payouts */
+        get: operations["supplier_payouts_api_v1_suppliers_current_payouts_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2563,6 +2942,8 @@ export interface components {
             /** Adults */
             adults: number;
             agency: components["schemas"]["PartyBrief"] | null;
+            /** Agency Commission */
+            agency_commission: number | null;
             /** Cancellation Penalty */
             cancellation_penalty: number | null;
             /** Channel */
@@ -2601,8 +2982,12 @@ export interface components {
             items: components["schemas"]["BookingItemOut"][];
             /** Notes */
             notes: string | null;
+            /** Paid Amount */
+            paid_amount: number;
             /** Passengers */
             passengers: components["schemas"]["PassengerOut"][];
+            /** Payment Method */
+            payment_method: string | null;
             /** Payment Status */
             payment_status: string;
             /** Price Lock Id */
@@ -2611,6 +2996,8 @@ export interface components {
             reference: string;
             /** Refund Due */
             refund_due: number | null;
+            /** Refunded Amount */
+            refunded_amount: number;
             /** Status */
             status: string;
             /** Status Reason */
@@ -3000,6 +3387,13 @@ export interface components {
              */
             valid_until: string;
         };
+        /** CreditLimitIn */
+        CreditLimitIn: {
+            /** Credit Limit */
+            credit_limit: number;
+            /** Reason */
+            reason: string;
+        };
         /** DocumentOut */
         DocumentOut: {
             /** Content Type */
@@ -3024,6 +3418,44 @@ export interface components {
             sha256: string;
             /** Size Bytes */
             size_bytes: number;
+        };
+        /** EntryLineOut */
+        EntryLineOut: {
+            /** Account */
+            account: string;
+            /** Credit */
+            credit: number;
+            /** Debit */
+            debit: number;
+            /** Name Fa */
+            name_fa: string;
+        };
+        /** EntryOut */
+        EntryOut: {
+            /** Booking Id */
+            booking_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Kind */
+            kind: string;
+            /** Lines */
+            lines: components["schemas"]["EntryLineOut"][];
+            /** Memo */
+            memo: string;
+            /** Reference */
+            reference: string;
         };
         /** FlightIn */
         FlightIn: {
@@ -3466,6 +3898,29 @@ export interface components {
              */
             mobile: string;
         };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Agency Wallets Total */
+            agency_wallets_total: number;
+            /** Balanced */
+            balanced: boolean;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Platform Accounts */
+            platform_accounts: components["schemas"]["PlatformAccountOut"][];
+            /** Refunds Failed */
+            refunds_failed: number;
+            /** Refunds Pending */
+            refunds_pending: number;
+            /** Refunds Processing */
+            refunds_processing: number;
+            /** Supplier Payables Total */
+            supplier_payables_total: number;
+            /** Total Credit */
+            total_credit: number;
+            /** Total Debit */
+            total_debit: number;
+        };
         /** Page[AgencyDirectoryOut] */
         Page_AgencyDirectoryOut_: {
             /** Items */
@@ -3510,6 +3965,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[EntryOut] */
+        Page_EntryOut_: {
+            /** Items */
+            items: components["schemas"]["EntryOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[OfferOut] */
         Page_OfferOut_: {
             /** Items */
@@ -3525,6 +3991,28 @@ export interface components {
         Page_PartnershipOut_: {
             /** Items */
             items: components["schemas"]["PartnershipOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[PaymentOut] */
+        Page_PaymentOut_: {
+            /** Items */
+            items: components["schemas"]["PaymentOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[PayoutOut] */
+        Page_PayoutOut_: {
+            /** Items */
+            items: components["schemas"]["PayoutOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -3554,10 +4042,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[RefundOut] */
+        Page_RefundOut_: {
+            /** Items */
+            items: components["schemas"]["RefundOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[RfqOut] */
         Page_RfqOut_: {
             /** Items */
             items: components["schemas"]["RfqOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[StatementLineOut] */
+        Page_StatementLineOut_: {
+            /** Items */
+            items: components["schemas"]["StatementLineOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -3765,6 +4275,65 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** PayIn */
+        PayIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "wallet" | "gateway";
+        };
+        /** PayOut */
+        PayOut: {
+            booking?: components["schemas"]["BookingOut"] | null;
+            payment?: components["schemas"]["PaymentOut"] | null;
+            /** Redirect Url */
+            redirect_url?: string | null;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /** Amount */
+            amount: number;
+            /** Booking Id */
+            booking_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** Gateway */
+            gateway: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Purpose */
+            purpose: string;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+            /** Tracking Code */
+            tracking_code: string | null;
+            /** Verified At */
+            verified_at: string | null;
+        };
+        /** PaymentStartOut */
+        PaymentStartOut: {
+            payment: components["schemas"]["PaymentOut"];
+            /**
+             * Redirect Url
+             * @description Send the payer's browser here (hosted gateway page)
+             */
+            redirect_url: string;
+        };
         /** PaymentTestIn */
         PaymentTestIn: {
             /**
@@ -3773,6 +4342,67 @@ export interface components {
              * @default 10000
              */
             amount: number;
+        };
+        /** PayoutIn */
+        PayoutIn: {
+            /** Amount */
+            amount: number;
+            /** Bank Reference */
+            bank_reference: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+        };
+        /** PayoutOut */
+        PayoutOut: {
+            /** Amount */
+            amount: number;
+            /** Bank Reference */
+            bank_reference: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+        };
+        /** PlatformAccountOut */
+        PlatformAccountOut: {
+            /** Balance */
+            balance: number;
+            /** Code */
+            code: string;
+            /** Currency */
+            currency: string;
+            /** Name Fa */
+            name_fa: string;
         };
         /** PriceLockOut */
         PriceLockOut: {
@@ -4134,6 +4764,42 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** RefundOut */
+        RefundOut: {
+            /** Amount */
+            amount: number;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Error */
+            last_error: string | null;
+            /** Method */
+            method: string;
+            /** Payment Id */
+            payment_id: string | null;
+            /** Status */
+            status: string;
+            /** Tracking Code */
+            tracking_code: string | null;
+        };
         /** RejectIn */
         RejectIn: {
             /** Reason */
@@ -4396,6 +5062,18 @@ export interface components {
             /** User Agent */
             user_agent: string | null;
         };
+        /** SettlementIn */
+        SettlementIn: {
+            /** Amount */
+            amount: number;
+            /** Bank Reference */
+            bank_reference: string;
+            /**
+             * Settled On
+             * Format: date
+             */
+            settled_on: string;
+        };
         /** SmsTestIn */
         SmsTestIn: {
             /**
@@ -4403,6 +5081,36 @@ export interface components {
              * @example 09121234567
              */
             mobile: string;
+        };
+        /** StatementLineOut */
+        StatementLineOut: {
+            /**
+             * Amount
+             * @description Signed effect on the balance (positive = increase)
+             */
+            amount: number;
+            /** Booking Id */
+            booking_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Entry Reference */
+            entry_reference: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Kind */
+            kind: string;
+            /** Memo */
+            memo: string;
         };
         /** SupplierBrief */
         SupplierBrief: {
@@ -4593,6 +5301,43 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** SupplierPositionOut */
+        SupplierPositionOut: {
+            /** Available */
+            available: number;
+            /** Balance */
+            balance: number;
+            /** Currency */
+            currency: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Not Yet Due */
+            not_yet_due: number;
+            /** Paid Out */
+            paid_out: number;
+        };
+        /** SupplierPositionRow */
+        SupplierPositionRow: {
+            /** Available */
+            available: number;
+            /** Balance */
+            balance: number;
+            /** Currency */
+            currency: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
+            /** Name Fa */
+            name_fa: string;
+            /** Not Yet Due */
+            not_yet_due: number;
+            /** Paid Out */
+            paid_out: number;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+        };
         /** SupplierRfqOut */
         SupplierRfqOut: {
             /** Accepting Offers */
@@ -4703,6 +5448,14 @@ export interface components {
              * @constant
              */
             token_type: "bearer";
+        };
+        /** TopupIn */
+        TopupIn: {
+            /**
+             * Amount
+             * @description Integer rials
+             */
+            amount: number;
         };
         /** TotpIn */
         TotpIn: {
@@ -4864,6 +5617,21 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WalletOut */
+        WalletOut: {
+            /** Account Id */
+            account_id: string | null;
+            /** Available */
+            available: number;
+            /** Balance */
+            balance: number;
+            /** Credit Limit */
+            credit_limit: number;
+            /** Currency */
+            currency: string;
+            /** Is Sandbox */
+            is_sandbox: boolean;
         };
         /** ReasonIn */
         app__modules__identity__schemas__ReasonIn: {
@@ -5251,6 +6019,340 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_credit_limit_api_v1_admin_finance_agencies__agency_id__credit_limit_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditLimitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_agency_wallet_api_v1_admin_finance_agencies__agency_id__wallet_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_entries_api_v1_admin_finance_entries_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EntryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_overview_api_v1_admin_finance_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+        };
+    };
+    admin_payments_api_v1_admin_finance_payments_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_payouts_api_v1_admin_finance_payouts_get: {
+        parameters: {
+            query?: {
+                supplier_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PayoutOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_record_payout_api_v1_admin_finance_payouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_psp_settlement_api_v1_admin_finance_psp_settlements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettlementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_refunds_api_v1_admin_finance_refunds_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RefundOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_process_refund_api_v1_admin_finance_refunds__refund_id__process_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_supplier_positions_api_v1_admin_finance_suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPositionRow"][];
                 };
             };
         };
@@ -6318,6 +7420,45 @@ export interface operations {
             };
         };
     };
+    agency_pay_booking_api_v1_agencies_current_bookings__booking_id__pay_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per booking attempt; reuse it when retrying the same request. */
+                "Idempotency-Key": string;
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_agency_documents_api_v1_agencies_current_documents_get: {
         parameters: {
             query?: never;
@@ -6592,6 +7733,74 @@ export interface operations {
             };
         };
     };
+    agency_payments_api_v1_agencies_current_payments_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_verify_payment_api_v1_agencies_current_payments__payment_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resubmit_for_verification_api_v1_agencies_current_resubmit_post: {
         parameters: {
             query?: never;
@@ -6610,6 +7819,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_wallet_api_v1_agencies_current_wallet_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_topup_api_v1_agencies_current_wallet_topups_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per booking attempt; reuse it when retrying the same request. */
+                "Idempotency-Key": string;
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_wallet_transactions_api_v1_agencies_current_wallet_transactions_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_StatementLineOut_"];
                 };
             };
             /** @description Validation Error */
@@ -7951,6 +9262,72 @@ export interface operations {
             };
         };
     };
+    customer_pay_booking_api_v1_me_bookings__booking_id__pay_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per booking attempt; reuse it when retrying the same request. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_payments_api_v1_me_payments_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cities_api_v1_reference_cities_get: {
         parameters: {
             query?: {
@@ -8678,6 +10055,71 @@ export interface operations {
             };
         };
     };
+    supplier_finance_api_v1_suppliers_current_finance_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPositionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_transactions_api_v1_suppliers_current_finance_transactions_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_StatementLineOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_inventory_api_v1_suppliers_current_inventory__inventory_id__patch: {
         parameters: {
             query?: never;
@@ -9201,6 +10643,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartnershipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_payouts_api_v1_suppliers_current_payouts_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PayoutOut_"];
                 };
             };
             /** @description Validation Error */

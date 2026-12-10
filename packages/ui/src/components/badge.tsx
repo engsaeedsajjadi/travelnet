@@ -86,7 +86,35 @@ export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
   unpaid: { label: "پرداخت نشده", tone: "neutral" },
   pending: { label: "در حال پرداخت", tone: "info" },
   paid: { label: "پرداخت شده", tone: "success" },
+  partially_refunded: { label: "بخشی بازپرداخت شده", tone: "warning" },
   refunded: { label: "بازپرداخت شده", tone: "neutral" },
+};
+
+/** Status of one gateway payment attempt (not of the booking). */
+export const GATEWAY_PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending: { label: "در انتظار درگاه", tone: "info" },
+  succeeded: { label: "موفق", tone: "success" },
+  failed: { label: "ناموفق", tone: "danger" },
+  cancelled: { label: "انصراف", tone: "neutral" },
+};
+
+export const REFUND_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending: { label: "در صف اجرا", tone: "warning" },
+  processing: { label: "در حال اجرا", tone: "info" },
+  succeeded: { label: "انجام شد", tone: "success" },
+  failed: { label: "ناموفق", tone: "danger" },
+};
+
+/** Persian names of journal entry kinds (ADR-016). */
+export const LEDGER_KIND: Record<string, string> = {
+  wallet_topup: "شارژ کیف پول",
+  booking_payment: "پرداخت رزرو",
+  overpayment: "پرداخت مازاد",
+  recognition: "تسهیم وجه رزرو",
+  booking_refund: "بازگشت وجه رزرو",
+  gateway_refund: "بازپرداخت درگاه",
+  psp_settlement: "تسویه درگاه",
+  supplier_payout: "واریز به تأمین‌کننده",
 };
 
 export const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {

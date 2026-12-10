@@ -17,8 +17,7 @@ import hashlib
 import json
 import secrets
 import uuid
-from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -30,7 +29,7 @@ from sqlalchemy.orm import Session
 from app.core import audit
 from app.core.config import get_settings
 from app.core.crypto import decrypt_json, encrypt_json
-from app.core.db import DbContext, apply_context
+from app.core.db import platform_scope
 from app.core.errors import AppError, Conflict, InvalidState, NotFound
 from app.locale.mobile import InvalidMobile, normalize_ir_mobile
 from app.modules.agencies.models import Agency
@@ -47,6 +46,7 @@ from app.modules.bookings.schemas import (
 )
 from app.modules.catalog import service as catalog
 from app.modules.catalog.models import Inventory, TravelProduct
+from app.modules.finance import service as finance
 from app.modules.identity.models import User
 from app.modules.identity.service import ClientInfo
 from app.modules.marketplace.models import PriceLock
@@ -71,23 +71,9 @@ def _validation(msg: str, field: str | None = None) -> AppError:
     return AppError(msg, code="validation_error", status_code=422, details=details)
 
 
-@contextmanager
-def inventory_scope(db: Session) -> Iterator[None]:
-    """Temporarily use platform RLS context to move another tenant's inventory.
-
-    Only used around catalogue inventory operations whose preconditions were checked in the
-    caller's own context. The caller's context is restored afterwards. If a statement fails,
-    the transaction is aborted anyway, so only the session bookkeeping is restored.
-    """
-    prev = db.info.get("db_ctx")
-    base = prev if isinstance(prev, DbContext) else DbContext()
-    apply_context(db, DbContext(user_id=base.user_id, is_platform=True))
-    try:
-        yield
-    except BaseException:
-        db.info["db_ctx"] = base
-        raise
-    apply_context(db, base)
+def inventory_scope(db: Session) -> AbstractContextManager[None]:
+    """Platform context around the catalogue's atomic inventory updates (ADR-015)."""
+    return platform_scope(db)
 
 
 # ---------------------------------------------------------------- output
@@ -139,6 +125,10 @@ def booking_out(db: Session, b: Booking) -> BookingOut:
         status=b.status,
         confirmation_source=b.confirmation_source,
         payment_status=b.payment_status,
+        payment_method=b.payment_method,
+        paid_amount=b.paid_amount,
+        refunded_amount=b.refunded_amount,
+        agency_commission=b.agency_commission,
         currency=b.currency,
         total_amount=b.total_amount,
         adults=b.adults,
@@ -404,9 +394,15 @@ def create_booking(  # noqa: PLR0912, PLR0915
                 code="too_late",
             )
 
+    platform_bps, agency_bps, settlement_days = finance.commission_terms(
+        db, plan["supplier_id"], owner.agency.id if owner.agency else None
+    )
     b = Booking(
         id=uuid.uuid4(),
         reference=_new_reference(),
+        platform_commission_bps=platform_bps,
+        agency_commission_bps=agency_bps,
+        settlement_days=settlement_days,
         channel=owner.channel,
         agency_id=owner.agency.id if owner.agency else None,
         customer_user_id=None if owner.agency else owner.user.id,
@@ -804,6 +800,7 @@ def expire_holds(db: Session, *, limit: int = 200) -> int:
         _release(db, b, None, f"hold expired {b.reference}")
         b.status_reason = "supplier did not confirm in time"
         _transition(db, b, "expired", side="system", actor=None, note=b.status_reason)
+        finance.on_booking_closed(db, b, None, "system")
         _notify_owner(db, b, "booking.expired", f"مهلت تأیید رزرو {b.reference} تمام شد")
         notify(
             db,
@@ -862,6 +859,7 @@ def supplier_confirm(
         note=note,
         data={"supplier_reference": supplier_reference},
     )
+    finance.on_booking_confirmed(db, b, actor)
     _notify_owner(
         db,
         b,
@@ -886,6 +884,7 @@ def supplier_reject(
     _release(db, b, actor, f"rejected {b.reference}")
     b.status_reason = reason
     _transition(db, b, "rejected", side="supplier", actor=actor, note=reason)
+    finance.on_booking_closed(db, b, actor, "supplier")
     _notify_owner(db, b, "booking.rejected", f"رزرو {b.reference} توسط تأمین‌کننده رد شد", reason)
     _audit(db, "booking.rejected", actor, b, client, reason=reason)
     return b
@@ -956,6 +955,7 @@ def owner_cancel(
         note=reason,
         data={"penalty": penalty, "refund_due": b.total_amount - penalty},
     )
+    finance.on_booking_closed(db, b, actor, side)
     notify(
         db,
         "booking.cancelled",

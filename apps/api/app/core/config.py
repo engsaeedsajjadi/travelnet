@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     payment_api_key: SecretStr | None = None
     payment_api_base_url: str | None = None
     payment_callback_base_url: str = "http://localhost:8000"
+    # Where the payer's browser is sent after the gateway callback was verified.
+    agency_app_url: str = "http://localhost:3001"
+    web_app_url: str = "http://localhost:3000"
 
     # ---- Travel providers -----------------------------------------------------------------
     # Per-supplier connections live in the provider_connections table; credentials are

@@ -4,10 +4,81 @@ import { formatMoney } from "@travelnet/shared";
 import { Button, ErrorState, Field } from "@travelnet/ui";
 import { api, errorMessage } from "@travelnet/ui/app";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 import { BookingDetail, BookingLoading } from "@/components/booking-view";
-import type { Booking, CancellationQuote } from "@/lib/types";
+import { paymentResult } from "@/lib/finance";
+import type { Booking, CancellationQuote, Page, Payment, PayResult } from "@/lib/types";
+
+/** Shown when the payer comes back from the gateway (?payment=<id>). */
+function PaymentReturn() {
+  const id = useSearchParams().get("payment");
+  const payments = useQuery({
+    queryKey: ["finance", "payments"],
+    queryFn: () => api<Page<Payment>>("/agencies/current/payments?page_size=50", { agency: true }),
+    enabled: !!id,
+  });
+  if (!id || !payments.data) return null;
+  const r = paymentResult(payments.data.items.find((p) => p.id === id)?.status);
+  const cls =
+    r.tone === "success"
+      ? "border-success/40 bg-success/10"
+      : r.tone === "danger"
+        ? "border-danger/40 bg-danger/10"
+        : "border-primary/40 bg-primary/10";
+  return (
+    <div role="status" className={`mb-4 rounded-md border px-4 py-3 text-sm ${cls}`}>
+      {r.text}
+    </div>
+  );
+}
+
+/** Pay an unpaid booking from the wallet or online. Paying does not confirm a booking. */
+function PayActions({ booking, onPaid }: { booking: Booking; onPaid: (b: Booking) => void }) {
+  // one key per (booking, method): a retry never charges twice
+  const keys = useRef<Record<string, string>>({});
+  const pay = useMutation({
+    mutationFn: (method: "wallet" | "gateway") => {
+      keys.current[method] ??= crypto.randomUUID();
+      return api<PayResult>(`/agencies/current/bookings/${booking.id}/pay`, {
+        method: "POST",
+        body: { method },
+        agency: true,
+        idempotencyKey: keys.current[method],
+      });
+    },
+    onSuccess: (r) => {
+      if (r.booking) onPaid(r.booking);
+      else if (r.redirect_url) window.location.assign(r.redirect_url);
+    },
+  });
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm">
+        این رزرو هنوز پرداخت نشده است
+        {booking.status === "pending_supplier"
+          ? "؛ پرداخت آن را قطعی نمی‌کند و تا تأیید تأمین‌کننده نزد تراول‌نت امانت می‌ماند. در صورت رد یا انقضا، وجه به کیف پول برمی‌گردد."
+          : "."}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          loading={pay.isPending && pay.variables === "wallet"}
+          onClick={() => pay.mutate("wallet")}
+        >
+          پرداخت از کیف پول
+        </Button>
+        <Button
+          variant="outline"
+          loading={pay.isPending && pay.variables === "gateway"}
+          onClick={() => pay.mutate("gateway")}
+        >
+          پرداخت آنلاین
+        </Button>
+      </div>
+      {pay.error ? <ErrorState message={errorMessage(pay.error)} /> : null}
+    </div>
+  );
+}
 
 export default function AgencyBookingPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,63 +114,78 @@ export default function AgencyBookingPage() {
     return <BookingLoading error={booking.error} retry={() => booking.refetch()} />;
   const b = booking.data;
   const cancellable = b.status === "pending_supplier" || b.status === "confirmed";
+  const payable = cancellable && b.payment_status === "unpaid" && b.total_amount > 0;
 
   return (
-    <BookingDetail
-      booking={b}
-      scope="agency"
-      documentBase={base}
-      actions={
-        cancellable ? (
-          <div className="flex flex-col gap-3">
-            {quote ? (
-              <div className="border-warning/40 bg-warning/10 flex flex-col gap-3 rounded-md border p-4 text-sm">
-                <p>
-                  جریمه لغو بر اساس قوانین فعلی:{" "}
-                  <strong>
-                    {formatMoney({ amount: quote.penalty, currency: quote.currency })}
-                  </strong>{" "}
-                  — مبلغ قابل استرداد:{" "}
-                  <strong>
-                    {formatMoney({ amount: quote.refund_due, currency: quote.currency })}
-                  </strong>
-                  . این برآورد است و تسویه نهایی در بخش مالی انجام می‌شود.
-                </p>
-                <Field
-                  label="علت لغو (اختیاری)"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
+    <>
+      <Suspense fallback={null}>
+        <PaymentReturn />
+      </Suspense>
+      <BookingDetail
+        booking={b}
+        scope="agency"
+        documentBase={base}
+        actions={
+          cancellable ? (
+            <div className="flex flex-col gap-4">
+              {payable ? (
+                <PayActions
+                  booking={b}
+                  onPaid={(x) => {
+                    qc.setQueryData(key, x);
+                    void qc.invalidateQueries({ queryKey: ["finance"] });
+                  }}
                 />
-                <div className="flex gap-2">
+              ) : null}
+              {quote ? (
+                <div className="border-warning/40 bg-warning/10 flex flex-col gap-3 rounded-md border p-4 text-sm">
+                  <p>
+                    جریمه لغو بر اساس قوانین فعلی:{" "}
+                    <strong>
+                      {formatMoney({ amount: quote.penalty, currency: quote.currency })}
+                    </strong>{" "}
+                    — مبلغ قابل استرداد:{" "}
+                    <strong>
+                      {formatMoney({ amount: quote.refund_due, currency: quote.currency })}
+                    </strong>
+                    . این برآورد است و تسویه نهایی در بخش مالی انجام می‌شود.
+                  </p>
+                  <Field
+                    label="علت لغو (اختیاری)"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      variant="danger"
+                      loading={cancel.isPending}
+                      onClick={() => cancel.mutate(b.version)}
+                    >
+                      تأیید لغو رزرو
+                    </Button>
+                    <Button variant="ghost" onClick={() => setQuote(null)}>
+                      انصراف
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div>
                   <Button
-                    variant="danger"
-                    loading={cancel.isPending}
-                    onClick={() => cancel.mutate(b.version)}
+                    variant="outline"
+                    loading={getQuote.isPending}
+                    onClick={() => getQuote.mutate()}
                   >
-                    تأیید لغو رزرو
-                  </Button>
-                  <Button variant="ghost" onClick={() => setQuote(null)}>
-                    انصراف
+                    لغو رزرو…
                   </Button>
                 </div>
-              </div>
-            ) : (
-              <div>
-                <Button
-                  variant="outline"
-                  loading={getQuote.isPending}
-                  onClick={() => getQuote.mutate()}
-                >
-                  لغو رزرو…
-                </Button>
-              </div>
-            )}
-            {getQuote.error || cancel.error ? (
-              <ErrorState message={errorMessage(getQuote.error ?? cancel.error)} />
-            ) : null}
-          </div>
-        ) : null
-      }
-    />
+              )}
+              {getQuote.error || cancel.error ? (
+                <ErrorState message={errorMessage(getQuote.error ?? cancel.error)} />
+              ) : null}
+            </div>
+          ) : null
+        }
+      />
+    </>
   );
 }

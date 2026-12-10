@@ -11,6 +11,7 @@ import {
   Package,
   Plug,
   Ticket,
+  Wallet,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -20,6 +21,7 @@ const NAV: NavItem[] = [
   { href: "/supplier", label: "نمای کلی تأمین‌کننده", icon: LayoutDashboard, exact: true },
   { href: "/supplier/products", label: "محصولات، ظرفیت و قیمت", icon: Package },
   { href: "/supplier/bookings", label: "رزروها", icon: Ticket },
+  { href: "/supplier/finance", label: "مالی و تسویه", icon: Wallet },
   { href: "/supplier/rfqs", label: "استعلام‌ها و پیشنهادها", icon: FileQuestion },
   { href: "/supplier/partnerships", label: "همکاری با آژانس‌ها", icon: Handshake },
   { href: "/supplier/notifications", label: "اعلان‌ها", icon: Bell },

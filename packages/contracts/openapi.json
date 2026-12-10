@@ -1102,6 +1102,17 @@
               }
             ]
           },
+          "agency_commission": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agency Commission"
+          },
           "cancellation_penalty": {
             "anyOf": [
               {
@@ -1219,12 +1230,27 @@
             ],
             "title": "Notes"
           },
+          "paid_amount": {
+            "title": "Paid Amount",
+            "type": "integer"
+          },
           "passengers": {
             "items": {
               "$ref": "#/components/schemas/PassengerOut"
             },
             "title": "Passengers",
             "type": "array"
+          },
+          "payment_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Method"
           },
           "payment_status": {
             "title": "Payment Status",
@@ -1256,6 +1282,10 @@
               }
             ],
             "title": "Refund Due"
+          },
+          "refunded_amount": {
+            "title": "Refunded Amount",
+            "type": "integer"
           },
           "status": {
             "title": "Status",
@@ -1305,6 +1335,10 @@
           "status",
           "confirmation_source",
           "payment_status",
+          "payment_method",
+          "paid_amount",
+          "refunded_amount",
+          "agency_commission",
           "currency",
           "total_amount",
           "adults",
@@ -2414,6 +2448,28 @@
         "title": "CounterIn",
         "type": "object"
       },
+      "CreditLimitIn": {
+        "properties": {
+          "credit_limit": {
+            "maximum": 100000000000.0,
+            "minimum": 0.0,
+            "title": "Credit Limit",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credit_limit",
+          "reason"
+        ],
+        "title": "CreditLimitIn",
+        "type": "object"
+      },
       "DocumentOut": {
         "properties": {
           "content_type": {
@@ -2462,6 +2518,100 @@
           "created_at"
         ],
         "title": "DocumentOut",
+        "type": "object"
+      },
+      "EntryLineOut": {
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "integer"
+          },
+          "debit": {
+            "title": "Debit",
+            "type": "integer"
+          },
+          "name_fa": {
+            "title": "Name Fa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account",
+          "name_fa",
+          "debit",
+          "credit"
+        ],
+        "title": "EntryLineOut",
+        "type": "object"
+      },
+      "EntryOut": {
+        "properties": {
+          "booking_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/EntryLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "memo": {
+            "title": "Memo",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "kind",
+          "memo",
+          "booking_id",
+          "currency",
+          "is_sandbox",
+          "created_at",
+          "lines"
+        ],
+        "title": "EntryOut",
         "type": "object"
       },
       "FlightIn": {
@@ -3700,6 +3850,67 @@
         "title": "OtpVerifyIn",
         "type": "object"
       },
+      "OverviewOut": {
+        "properties": {
+          "agency_wallets_total": {
+            "title": "Agency Wallets Total",
+            "type": "integer"
+          },
+          "balanced": {
+            "title": "Balanced",
+            "type": "boolean"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "platform_accounts": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformAccountOut"
+            },
+            "title": "Platform Accounts",
+            "type": "array"
+          },
+          "refunds_failed": {
+            "title": "Refunds Failed",
+            "type": "integer"
+          },
+          "refunds_pending": {
+            "title": "Refunds Pending",
+            "type": "integer"
+          },
+          "refunds_processing": {
+            "title": "Refunds Processing",
+            "type": "integer"
+          },
+          "supplier_payables_total": {
+            "title": "Supplier Payables Total",
+            "type": "integer"
+          },
+          "total_credit": {
+            "title": "Total Credit",
+            "type": "integer"
+          },
+          "total_debit": {
+            "title": "Total Debit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "platform_accounts",
+          "agency_wallets_total",
+          "supplier_payables_total",
+          "total_debit",
+          "total_credit",
+          "balanced",
+          "refunds_pending",
+          "refunds_processing",
+          "refunds_failed",
+          "is_sandbox"
+        ],
+        "title": "OverviewOut",
+        "type": "object"
+      },
       "Page_AgencyDirectoryOut_": {
         "properties": {
           "items": {
@@ -3824,6 +4035,37 @@
         "title": "Page[BookingSummaryOut]",
         "type": "object"
       },
+      "Page_EntryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EntryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[EntryOut]",
+        "type": "object"
+      },
       "Page_OfferOut_": {
         "properties": {
           "items": {
@@ -3884,6 +4126,68 @@
           "page_size"
         ],
         "title": "Page[PartnershipOut]",
+        "type": "object"
+      },
+      "Page_PaymentOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[PaymentOut]",
+        "type": "object"
+      },
+      "Page_PayoutOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PayoutOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[PayoutOut]",
         "type": "object"
       },
       "Page_PriceLockOut_": {
@@ -3948,6 +4252,37 @@
         "title": "Page[ProductOut]",
         "type": "object"
       },
+      "Page_RefundOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RefundOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[RefundOut]",
+        "type": "object"
+      },
       "Page_RfqOut_": {
         "properties": {
           "items": {
@@ -3977,6 +4312,37 @@
           "page_size"
         ],
         "title": "Page[RfqOut]",
+        "type": "object"
+      },
+      "Page_StatementLineOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StatementLineOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[StatementLineOut]",
         "type": "object"
       },
       "Page_SupplierDirectoryOut_": {
@@ -4575,6 +4941,183 @@
         "title": "PasswordSetIn",
         "type": "object"
       },
+      "PayIn": {
+        "properties": {
+          "method": {
+            "enum": [
+              "wallet",
+              "gateway"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "PayIn",
+        "type": "object"
+      },
+      "PayOut": {
+        "properties": {
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redirect_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect Url"
+          }
+        },
+        "title": "PayOut",
+        "type": "object"
+      },
+      "PaymentOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "booking_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "gateway": {
+            "title": "Gateway",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tracking_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Code"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "purpose",
+          "booking_id",
+          "amount",
+          "currency",
+          "gateway",
+          "is_sandbox",
+          "status",
+          "tracking_code",
+          "failure_reason",
+          "created_at",
+          "verified_at"
+        ],
+        "title": "PaymentOut",
+        "type": "object"
+      },
+      "PaymentStartOut": {
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/PaymentOut"
+          },
+          "redirect_url": {
+            "description": "Send the payer's browser here (hosted gateway page)",
+            "title": "Redirect Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment",
+          "redirect_url"
+        ],
+        "title": "PaymentStartOut",
+        "type": "object"
+      },
       "PaymentTestIn": {
         "properties": {
           "amount": {
@@ -4587,6 +5130,139 @@
           }
         },
         "title": "PaymentTestIn",
+        "type": "object"
+      },
+      "PayoutIn": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "bank_reference": {
+            "maxLength": 64,
+            "minLength": 4,
+            "pattern": "^[A-Za-z0-9\\-/]+$",
+            "title": "Bank Reference",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier_id",
+          "amount",
+          "bank_reference",
+          "paid_on"
+        ],
+        "title": "PayoutIn",
+        "type": "object"
+      },
+      "PayoutOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "bank_reference": {
+            "title": "Bank Reference",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplier_id",
+          "amount",
+          "currency",
+          "bank_reference",
+          "paid_on",
+          "note",
+          "created_at"
+        ],
+        "title": "PayoutOut",
+        "type": "object"
+      },
+      "PlatformAccountOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "name_fa": {
+            "title": "Name Fa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_fa",
+          "currency",
+          "balance"
+        ],
+        "title": "PlatformAccountOut",
         "type": "object"
       },
       "PriceLockOut": {
@@ -5504,6 +6180,107 @@
         "title": "RefreshIn",
         "type": "object"
       },
+      "RefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "booking_id": {
+            "format": "uuid",
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "payment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tracking_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Code"
+          }
+        },
+        "required": [
+          "id",
+          "booking_id",
+          "payment_id",
+          "method",
+          "amount",
+          "currency",
+          "status",
+          "attempts",
+          "tracking_code",
+          "last_error",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "RefundOut",
+        "type": "object"
+      },
       "RejectIn": {
         "properties": {
           "reason": {
@@ -6226,6 +7003,34 @@
         "title": "SessionOut",
         "type": "object"
       },
+      "SettlementIn": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "bank_reference": {
+            "maxLength": 64,
+            "minLength": 4,
+            "pattern": "^[A-Za-z0-9\\-/]+$",
+            "title": "Bank Reference",
+            "type": "string"
+          },
+          "settled_on": {
+            "format": "date",
+            "title": "Settled On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "bank_reference",
+          "settled_on"
+        ],
+        "title": "SettlementIn",
+        "type": "object"
+      },
       "SmsTestIn": {
         "properties": {
           "mobile": {
@@ -6240,6 +7045,70 @@
           "mobile"
         ],
         "title": "SmsTestIn",
+        "type": "object"
+      },
+      "StatementLineOut": {
+        "properties": {
+          "amount": {
+            "description": "Signed effect on the balance (positive = increase)",
+            "title": "Amount",
+            "type": "integer"
+          },
+          "booking_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "entry_reference": {
+            "title": "Entry Reference",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "memo": {
+            "title": "Memo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entry_reference",
+          "kind",
+          "memo",
+          "booking_id",
+          "amount",
+          "currency",
+          "is_sandbox",
+          "created_at"
+        ],
+        "title": "StatementLineOut",
         "type": "object"
       },
       "SupplierBrief": {
@@ -6869,6 +7738,93 @@
         "title": "SupplierPartnershipInviteIn",
         "type": "object"
       },
+      "SupplierPositionOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "not_yet_due": {
+            "title": "Not Yet Due",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "balance",
+          "not_yet_due",
+          "available",
+          "paid_out",
+          "is_sandbox"
+        ],
+        "title": "SupplierPositionOut",
+        "type": "object"
+      },
+      "SupplierPositionRow": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          },
+          "name_fa": {
+            "title": "Name Fa",
+            "type": "string"
+          },
+          "not_yet_due": {
+            "title": "Not Yet Due",
+            "type": "integer"
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "integer"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "balance",
+          "not_yet_due",
+          "available",
+          "paid_out",
+          "is_sandbox",
+          "supplier_id",
+          "name_fa"
+        ],
+        "title": "SupplierPositionRow",
+        "type": "object"
+      },
       "SupplierRfqOut": {
         "properties": {
           "accepting_offers": {
@@ -7227,6 +8183,22 @@
           "mfa_verified"
         ],
         "title": "TokenPair",
+        "type": "object"
+      },
+      "TopupIn": {
+        "properties": {
+          "amount": {
+            "description": "Integer rials",
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000000.0,
+            "title": "Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "title": "TopupIn",
         "type": "object"
       },
       "TotpIn": {
@@ -7612,6 +8584,52 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WalletOut": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "credit_limit": {
+            "title": "Credit Limit",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "is_sandbox": {
+            "title": "Is Sandbox",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account_id",
+          "currency",
+          "balance",
+          "credit_limit",
+          "available",
+          "is_sandbox"
+        ],
+        "title": "WalletOut",
         "type": "object"
       },
       "app__modules__identity__schemas__ReasonIn": {
@@ -8495,6 +9513,608 @@
           }
         ],
         "summary": "Admin Product Action",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/agencies/{agency_id}/credit-limit": {
+      "put": {
+        "operationId": "admin_credit_limit_api_v1_admin_finance_agencies__agency_id__credit_limit_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agency_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agency Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditLimitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Credit Limit",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/agencies/{agency_id}/wallet": {
+      "get": {
+        "operationId": "admin_agency_wallet_api_v1_admin_finance_agencies__agency_id__wallet_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agency_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agency Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Agency Wallet",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/entries": {
+      "get": {
+        "operationId": "admin_entries_api_v1_admin_finance_entries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_EntryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Entries",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/overview": {
+      "get": {
+        "operationId": "admin_overview_api_v1_admin_finance_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payments": {
+      "get": {
+        "operationId": "admin_payments_api_v1_admin_finance_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(pending|succeeded|failed|cancelled)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PaymentOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Payments",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts": {
+      "get": {
+        "operationId": "admin_payouts_api_v1_admin_finance_payouts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "supplier_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PayoutOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Payouts",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Record a bank transfer to a supplier that was ALREADY made outside TravelNet (with its\nbank reference). TravelNet never initiates or simulates transfers.",
+        "operationId": "admin_record_payout_api_v1_admin_finance_payouts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Record Payout",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/psp-settlements": {
+      "post": {
+        "description": "Record money the gateway (PSP) actually deposited into TravelNet's bank account.",
+        "operationId": "admin_psp_settlement_api_v1_admin_finance_psp_settlements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Psp Settlement",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/refunds": {
+      "get": {
+        "operationId": "admin_refunds_api_v1_admin_finance_refunds_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(pending|processing|succeeded|failed)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RefundOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Refunds",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/refunds/{refund_id}/process": {
+      "post": {
+        "description": "Execute a pending (or retry a failed) gateway refund. Runs in its own transactions.",
+        "operationId": "admin_process_refund_api_v1_admin_finance_refunds__refund_id__process_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Process Refund",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/suppliers": {
+      "get": {
+        "operationId": "admin_supplier_positions_api_v1_admin_finance_suppliers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierPositionRow"
+                  },
+                  "title": "Response Admin Supplier Positions Api V1 Admin Finance Suppliers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Supplier Positions",
         "tags": [
           "admin"
         ]
@@ -10548,6 +12168,95 @@
         ]
       }
     },
+    "/api/v1/agencies/current/bookings/{booking_id}/pay": {
+      "post": {
+        "description": "Pay a booking from the agency wallet (immediate) or on the gateway (redirect).\nPaying never confirms a booking; it only changes its payment status.",
+        "operationId": "agency_pay_booking_api_v1_agencies_current_bookings__booking_id__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per booking attempt; reuse it when retrying the same request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Unique per booking attempt; reuse it when retrying the same request.",
+              "maxLength": 128,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_\\-:.]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Pay Booking",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/agencies/current/documents": {
       "get": {
         "operationId": "list_agency_documents_api_v1_agencies_current_documents_get",
@@ -11080,6 +12789,166 @@
         ]
       }
     },
+    "/api/v1/agencies/current/payments": {
+      "get": {
+        "operationId": "agency_payments_api_v1_agencies_current_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(pending|succeeded|failed|cancelled)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PaymentOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Payments",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/agencies/current/payments/{payment_id}/verify": {
+      "post": {
+        "description": "Ask the gateway again (e.g. the browser never came back from the payment page).",
+        "operationId": "agency_verify_payment_api_v1_agencies_current_payments__payment_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Verify Payment",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/agencies/current/resubmit": {
       "post": {
         "operationId": "resubmit_for_verification_api_v1_agencies_current_resubmit_post",
@@ -11131,6 +13000,217 @@
         "summary": "Resubmit For Verification",
         "tags": [
           "agencies"
+        ]
+      }
+    },
+    "/api/v1/agencies/current/wallet": {
+      "get": {
+        "operationId": "agency_wallet_api_v1_agencies_current_wallet_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Wallet",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/agencies/current/wallet/topups": {
+      "post": {
+        "description": "Start a wallet top-up on the configured gateway's hosted page. The wallet is credited\nonly after the gateway callback is verified server-side.",
+        "operationId": "agency_topup_api_v1_agencies_current_wallet_topups_post",
+        "parameters": [
+          {
+            "description": "Unique per booking attempt; reuse it when retrying the same request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Unique per booking attempt; reuse it when retrying the same request.",
+              "maxLength": 128,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_\\-:.]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Topup",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/agencies/current/wallet/transactions": {
+      "get": {
+        "operationId": "agency_wallet_transactions_api_v1_agencies_current_wallet_transactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_StatementLineOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Wallet Transactions",
+        "tags": [
+          "finance"
         ]
       }
     },
@@ -13991,6 +16071,130 @@
         ]
       }
     },
+    "/api/v1/me/bookings/{booking_id}/pay": {
+      "post": {
+        "operationId": "customer_pay_booking_api_v1_me_bookings__booking_id__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per booking attempt; reuse it when retrying the same request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Unique per booking attempt; reuse it when retrying the same request.",
+              "maxLength": 128,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_\\-:.]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Customer Pay Booking",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/me/payments": {
+      "get": {
+        "operationId": "customer_payments_api_v1_me_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PaymentOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Customer Payments",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/reference/cities": {
       "get": {
         "operationId": "cities_api_v1_reference_cities_get",
@@ -15445,6 +17649,138 @@
         ]
       }
     },
+    "/api/v1/suppliers/current/finance": {
+      "get": {
+        "operationId": "supplier_finance_api_v1_suppliers_current_finance_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Supplier-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Supplier-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierPositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supplier Finance",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/suppliers/current/finance/transactions": {
+      "get": {
+        "operationId": "supplier_transactions_api_v1_suppliers_current_finance_transactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Supplier-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Supplier-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_StatementLineOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supplier Transactions",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/suppliers/current/inventory/{inventory_id}": {
       "patch": {
         "operationId": "update_inventory_api_v1_suppliers_current_inventory__inventory_id__patch",
@@ -16566,6 +18902,84 @@
         "summary": "Supplier Partnership Action",
         "tags": [
           "supplier-marketplace"
+        ]
+      }
+    },
+    "/api/v1/suppliers/current/payouts": {
+      "get": {
+        "operationId": "supplier_payouts_api_v1_suppliers_current_payouts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Supplier-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Supplier-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PayoutOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supplier Payouts",
+        "tags": [
+          "finance"
         ]
       }
     },

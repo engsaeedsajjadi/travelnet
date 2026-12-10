@@ -135,10 +135,26 @@ class SandboxPaymentGateway:
         )
 
     def refund(self, *, gateway_ref: str, amount: int, currency: str) -> PaymentVerification:
-        v = self.verify(gateway_ref=gateway_ref, amount=amount, currency=currency)
-        if v.status != PaymentStatus.SUCCEEDED:
+        """Simulated refund of part or all of a succeeded sandbox payment (never moves money).
+        Refunding more than was paid in total is rejected."""
+        data = self.lookup(gateway_ref)
+        if not data or data["status"] != PaymentStatus.SUCCEEDED:
             raise PaymentGatewayError("Only succeeded payments can be refunded")
-        return v
+        if data["currency"] != currency or amount <= 0:
+            raise PaymentGatewayError("Invalid refund amount")
+        r = get_redis()
+        total = int(r.hincrby(self._key(gateway_ref), "refunded", amount))
+        if total > int(data["amount"]):
+            r.hincrby(self._key(gateway_ref), "refunded", -amount)
+            raise PaymentGatewayError("Refund exceeds the paid amount")
+        return PaymentVerification(
+            PaymentStatus.SUCCEEDED,
+            gateway_ref,
+            amount,
+            currency,
+            "SBX-RFD-" + secrets.token_hex(5),
+            True,
+        )
 
 
 def get_payment_gateway() -> PaymentGateway:

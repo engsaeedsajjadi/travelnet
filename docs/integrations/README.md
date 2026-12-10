@@ -77,6 +77,12 @@ server-side `verify` with a matching amount; success never confirms a reservatio
 card data never touches TravelNet. Until a PSP contract exists, production must run with
 `PAYMENT_GATEWAY=disabled`.
 
+Refunds: B2B refunds always go to the agency wallet. B2C refunds are queued and executed with
+`refund()` by `python -m app.cli process-refunds` (cron) or the admin finance page; a PSP that
+only supports same-day _reverse_ needs its adapter to say so, and failed refunds stay visible
+for retry. Settlements from the PSP to the bank are recorded by finance staff from the bank
+statement; TravelNet does not read bank accounts.
+
 **What we need from you:** which PSP you will contract with, and from them the merchant/terminal
 ID, API key, the API documentation and their test environment. Then we add the adapter and its
 tests against the PSP's sandbox.

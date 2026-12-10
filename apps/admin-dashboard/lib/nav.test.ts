@@ -12,6 +12,7 @@ describe("admin navigation", () => {
       "/catalog",
       "/marketplace",
       "/bookings",
+      "/finance",
       "/integrations",
       "/users",
       "/audit",

@@ -182,6 +182,12 @@ cursor:pointer}}.ok{{background:#0f766e;color:#fff}}.no{{background:#e5e7eb}}</s
 انصراف</button></form></div></body></html>"""
 
 
+def _return_origins() -> str:
+    s = get_settings()
+    origins = {s.agency_app_url, s.web_app_url, s.payment_callback_base_url}
+    return " ".join(sorted("/".join(o.split("/")[:3]) for o in origins if o))
+
+
 @integrations_router.get(
     "/sandbox-payment/{gateway_ref}", response_class=HTMLResponse, include_in_schema=False
 )
@@ -200,8 +206,10 @@ def sandbox_payment_page(gateway_ref: str, request: Request) -> HTMLResponse:
         body,
         headers={
             "Cache-Control": "no-store",
-            "Content-Security-Policy": "default-src 'none'; "
-            "style-src 'unsafe-inline'; form-action 'self'",
+            # form-action also governs the redirect chain after submit (complete -> payment
+            # callback -> the payer's app), so the apps the callback returns to are allowed.
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; "
+            f"form-action 'self' {_return_origins()}",
         },
     )
 

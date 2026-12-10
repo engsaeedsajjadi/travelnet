@@ -174,6 +174,10 @@ class BookingOut(BaseModel):
     status: str
     confirmation_source: str | None
     payment_status: str
+    payment_method: str | None
+    paid_amount: int
+    refunded_amount: int
+    agency_commission: int | None
     currency: str
     total_amount: int
     adults: int

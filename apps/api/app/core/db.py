@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -78,3 +79,30 @@ def get_db() -> Iterator[Session]:
         raise
     finally:
         session.close()
+
+
+@contextmanager
+def platform_scope(session: Session) -> Iterator[None]:
+    """Temporarily switch the transaction to platform RLS context (ADR-015, ADR-016).
+
+    Only for narrowly scoped cross-tenant work (moving a supplier's inventory, posting to the
+    platform ledger) whose preconditions the caller checked in its own context. The caller's
+    context is restored afterwards; on error the transaction is aborted anyway.
+    """
+    prev = session.info.get("db_ctx")
+    base = prev if isinstance(prev, DbContext) else DbContext()
+    apply_context(
+        session,
+        DbContext(
+            user_id=base.user_id,
+            agency_id=base.agency_id,
+            supplier_id=base.supplier_id,
+            is_platform=True,
+        ),
+    )
+    try:
+        yield
+    except BaseException:
+        session.info["db_ctx"] = base
+        raise
+    apply_context(session, base)
