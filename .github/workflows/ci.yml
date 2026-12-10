@@ -101,7 +101,7 @@ jobs:
           psql -h localhost -U postgres -f scripts/dev-db-roles.sql
           psql -h localhost -U postgres -c "CREATE DATABASE travelnet OWNER travelnet_owner"
           cd apps/api && uv sync --frozen && uv run alembic upgrade head
-          nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+          nohup .venv/bin/uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r --filter './apps/*' build
       - name: Playwright
@@ -113,6 +113,9 @@ jobs:
             curl -fs -o /dev/null "$url" || { echo "not ready: $url"; cat /tmp/api.log; exit 1; }
           done
           pnpm -r --filter './apps/*' test:e2e
+      - name: Stop background servers
+        if: always()
+        run: pkill -f uvicorn || true; pkill -f "next start" || true
 
   docker:
     runs-on: ubuntu-24.04
