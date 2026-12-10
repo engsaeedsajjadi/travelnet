@@ -86,10 +86,12 @@ class InvoiceOut(BaseModel):
     period_start: datetime
     period_end: datetime
     amount: int
+    tax_rate_bps: int
     tax_amount: int
     total: int
     currency: str
     status: str
+    einvoice_status: str
     issued_at: datetime
     due_at: datetime
     paid_at: datetime | None

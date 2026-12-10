@@ -5,6 +5,9 @@
     python -m app.cli expire-bookings   # run every few minutes (cron / scheduler)
     python -m app.cli process-refunds   # execute pending gateway refunds (cron)
     python -m app.cli run-subscriptions # renewals, past-due and expiry (cron, hourly)
+    python -m app.cli send-notifications  # SMS / e-mail outbox (every minute)
+    python -m app.cli export-einvoices [--out DIR]  # paid invoices for the accountant
+    python -m app.cli scheduler         # runs all of the above on their intervals (Docker)
 
 Creates (or promotes) a user and grants a platform role. The user must enrol TOTP MFA
 (POST /api/v1/auth/mfa/setup + /enable) before any admin endpoint will accept them.
@@ -13,7 +16,9 @@ Creates (or promotes) a user and grants a platform role. The user must enrol TOT
 from __future__ import annotations
 
 import argparse
+import time
 import uuid
+from collections.abc import Callable
 
 from sqlalchemy import select
 
@@ -107,6 +112,60 @@ def run_subscriptions() -> int:
         return run_due(db)
 
 
+def send_notifications() -> str:
+    from app.modules.notifications.service import dispatch_due  # noqa: PLC0415
+
+    r = dispatch_due()
+    return f"sent {r.sent}, retry later {r.retry}, failed {r.failed}, skipped {r.skipped}"
+
+
+def export_einvoices(out: str | None = None) -> int:
+    from app.modules.subscriptions.einvoice import export_pending  # noqa: PLC0415
+
+    return export_pending(out)
+
+
+def _einvoice_job() -> object:
+    from app.core.config import get_settings  # noqa: PLC0415
+
+    return export_einvoices() if get_settings().einvoice_mode == "export" else "disabled"
+
+
+# (name, interval seconds, job). Intervals are minimums; each run is guarded by a Redis lock
+# so several scheduler replicas never run the same job at the same time.
+JOBS: list[tuple[str, int, Callable[[], object]]] = [
+    ("send-notifications", 60, send_notifications),
+    ("expire-bookings", 300, expire_bookings),
+    ("process-refunds", 600, process_refunds),
+    ("run-subscriptions", 3600, run_subscriptions),
+    ("export-einvoices", 3600, _einvoice_job),
+]
+
+
+def scheduler(once: bool = False) -> None:
+    import structlog  # noqa: PLC0415
+
+    from app.core.ratelimit import get_redis  # noqa: PLC0415
+
+    log = structlog.get_logger("scheduler")
+    last: dict[str, float] = {}
+    while True:
+        now = time.monotonic()
+        for name, every, job in JOBS:
+            if now - last.get(name, -1e9) < every:
+                continue
+            last[name] = now
+            if not get_redis().set(f"scheduler:{name}", "1", nx=True, ex=max(every - 5, 30)):
+                continue  # another replica ran it within this interval
+            try:
+                log.info("job_done", job=name, result=str(job()))
+            except Exception:
+                log.exception("job_failed", job=name)
+        if once:
+            return
+        time.sleep(15)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="travelnet")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -118,7 +177,18 @@ def main() -> None:
     sub.add_parser("expire-bookings")
     sub.add_parser("process-refunds")
     sub.add_parser("run-subscriptions")
+    sub.add_parser("send-notifications")
+    e = sub.add_parser("export-einvoices")
+    e.add_argument("--out", default=None)
+    sc = sub.add_parser("scheduler")
+    sc.add_argument("--once", action="store_true")
     args = parser.parse_args()
+    if args.cmd == "send-notifications":
+        print(f"Notifications: {send_notifications()}.")
+    if args.cmd == "export-einvoices":
+        print(f"Exported {export_einvoices(args.out)} invoice(s).")
+    if args.cmd == "scheduler":
+        scheduler(once=args.once)
     if args.cmd == "run-subscriptions":
         print(f"Subscriptions changed: {run_subscriptions()}.")
     if args.cmd == "process-refunds":

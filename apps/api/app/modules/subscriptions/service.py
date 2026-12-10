@@ -234,6 +234,8 @@ def _issue_invoice(
         seq = db.execute(text("SELECT nextval('subscription_invoice_number_seq')")).scalar_one()
         free = plan.price_amount == 0
         now = _now()
+        rate = get_settings().vat_rate_bps
+        tax = vat_amount(plan.price_amount, rate)
         db.execute(
             pg_insert(SubscriptionInvoice)
             .values(
@@ -247,8 +249,9 @@ def _issue_invoice(
                 period_start=start,
                 period_end=end,
                 amount=plan.price_amount,
-                tax_amount=0,
-                total=plan.price_amount,
+                tax_rate_bps=rate,
+                tax_amount=tax,
+                total=plan.price_amount + tax,
                 currency=plan.currency,
                 status="paid" if free else "open",
                 due_at=due,
@@ -334,10 +337,7 @@ def pay_from_wallet(
             memo=f"اشتراک {inv.plan_name_fa} ({inv.number})",
             lines=[
                 Line(ledger.agency_wallet(db, agency_id, inv.currency), debit=inv.total),
-                Line(
-                    ledger.platform_account(db, "subscription_revenue", inv.currency),
-                    credit=inv.total,
-                ),
+                *_revenue_lines(db, inv),
             ],
             currency=inv.currency,
             actor=actor,
@@ -358,6 +358,22 @@ def pay_from_wallet(
     return inv
 
 
+def vat_amount(net: int, rate_bps: int) -> int:
+    """VAT in rials, rounded half up (integer arithmetic only)."""
+    return (net * rate_bps + 5_000) // 10_000
+
+
+def _revenue_lines(db: Session, inv: SubscriptionInvoice) -> list[Line]:
+    lines = [
+        Line(ledger.platform_account(db, "subscription_revenue", inv.currency), credit=inv.amount)
+    ]
+    if inv.tax_amount:
+        lines.append(
+            Line(ledger.platform_account(db, "vat_payable", inv.currency), credit=inv.tax_amount)
+        )
+    return lines
+
+
 def _mark_paid(
     db: Session, inv: SubscriptionInvoice, method: str, entry_id: uuid.UUID | None
 ) -> None:
@@ -365,6 +381,8 @@ def _mark_paid(
     inv.paid_at = _now()
     inv.payment_method = method
     inv.journal_entry_id = entry_id
+    if get_settings().einvoice_mode != "disabled" and inv.total > 0:
+        inv.einvoice_status = "pending"
     db.flush()
     sub = db.execute(
         select(Subscription).where(Subscription.id == inv.subscription_id).with_for_update()
@@ -384,10 +402,7 @@ def on_gateway_payment(db: Session, p: Any) -> None:
             kind="subscription_payment",
             source_key=f"subscription:{inv.id}",
             memo=f"اشتراک {inv.plan_name_fa} ({inv.number})",
-            lines=[
-                clearing,
-                Line(ledger.platform_account(db, "subscription_revenue", cur), credit=p.amount),
-            ],
+            lines=[clearing, *_revenue_lines(db, inv)],
             currency=cur,
             payment_id=p.id,
             is_sandbox=p.is_sandbox,

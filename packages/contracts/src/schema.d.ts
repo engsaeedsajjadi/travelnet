@@ -500,6 +500,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/integrations/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email Test
+         * @description Send a test e-mail through the configured adapter.
+         */
+        post: operations["email_test_api_v1_admin_integrations_email_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/integrations/payment/test": {
         parameters: {
             query?: never;
@@ -5153,6 +5173,14 @@ export interface components {
             /** Size Bytes */
             size_bytes: number;
         };
+        /** EmailTestIn */
+        EmailTestIn: {
+            /**
+             * To
+             * Format: email
+             */
+            to: string;
+        };
         /** EntryLineOut */
         EntryLineOut: {
             /** Account */
@@ -5307,11 +5335,17 @@ export interface components {
         };
         /** IntegrationsOut */
         IntegrationsOut: {
+            email: components["schemas"]["IntegrationStatus"];
             /** Environment */
             environment: string;
+            /** Notifications */
+            notifications: {
+                [key: string]: number;
+            };
             payment: components["schemas"]["IntegrationStatus"];
             sms: components["schemas"]["IntegrationStatus"];
             storage: components["schemas"]["IntegrationStatus"];
+            tax: components["schemas"]["TaxStatus"];
             /** Travel Adapters */
             travel_adapters: {
                 [key: string]: unknown;
@@ -5406,6 +5440,8 @@ export interface components {
              * Format: date-time
              */
             due_at: string;
+            /** Einvoice Status */
+            einvoice_status: string;
             /**
              * Id
              * Format: uuid
@@ -5447,6 +5483,8 @@ export interface components {
             supplier_id: string | null;
             /** Tax Amount */
             tax_amount: number;
+            /** Tax Rate Bps */
+            tax_rate_bps: number;
             /** Total */
             total: number;
         };
@@ -7541,6 +7579,19 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** TaxStatus */
+        TaxStatus: {
+            /** Einvoice Mode */
+            einvoice_mode: string;
+            /** Notes */
+            notes: string;
+            /** Pending Exports */
+            pending_exports: number;
+            /** Seller Configured */
+            seller_configured: boolean;
+            /** Vat Rate Bps */
+            vat_rate_bps: number;
+        };
         /** TicketDetailOut */
         TicketDetailOut: {
             /** Agency Id */
@@ -8846,6 +8897,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationsOut"];
+                };
+            };
+        };
+    };
+    email_test_api_v1_admin_integrations_email_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

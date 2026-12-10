@@ -64,6 +64,7 @@ erDiagram
   rfqs |o--o| rfq_offers : awarded_offer_id
   agencies ||--o{ notifications : ""
   suppliers ||--o{ notifications : ""
+  notifications ||--o{ notification_deliveries : "sms / email copy"
 ```
 
 ## ERD (Phase 5: bookings)
@@ -148,6 +149,7 @@ erDiagram
 | offer_revisions | Append-only negotiation rounds | unique (offer, round), action/side checks | yes; no UPDATE/DELETE grant |
 | price_locks | Negotiated price awaiting a booking (not a reservation) | unique offer, amount > 0 | yes (both parties read, agency writes) |
 | notifications | In-app notification for one recipient | exactly one of agency/supplier/user | yes (recipient) |
+| notification_deliveries | SMS / e-mail outbox row per notification and channel (Phase 9) | unique (notification, channel); status, attempts, masked recipient | yes (insert by any authenticated request; read/update platform only) |
 | bookings | One reservation with one supplier; status, payment_status (separate), totals in minor units | unique reference, unique (created_by, idempotency_key), unique price_lock_id, b2b⇔agency / b2c⇔customer, confirmed ⇒ confirmed_at, version | yes (parties, platform); no DELETE grant |
 | booking_items | Snapshot of product, price lines and cancellation rules; held_units on inventory | amount ≥ 0, units ≥ 0 | via booking; no UPDATE/DELETE grant |
 | booking_passengers | Passenger with AES-GCM encrypted document; last4 in clear | pax/document type checks | via booking; no UPDATE/DELETE grant |
@@ -158,7 +160,7 @@ erDiagram
 | payments | Gateway payment attempt (top-up, booking or subscription invoice) | amount > 0, unique (gateway, gateway_ref), unique (created_by, idempotency_key), purpose/target check | yes (payer agency/supplier/user, platform); no DELETE grant |
 | subscription_plans | Admin-defined plan (audience, price, period, trial, limits JSON) | unique code; period in (1,3,6,12); trial 0–90; status check | yes (read: any signed-in; write: platform) |
 | subscriptions | One tenant's subscription | exactly one of agency/supplier; partial unique live per tenant; status check | yes (own tenant, platform) |
-| subscription_invoices | Invoice per subscription period | unique number (sequence), unique (subscription, period_start), total = amount + tax | yes (own tenant, platform) |
+| subscription_invoices | Invoice per subscription period | unique number (sequence), unique (subscription, period_start), total = amount + tax; VAT rate fixed at issue; e-invoice export status | yes (own tenant, platform) |
 | crm_customers / crm_contacts / crm_activities | Agency CRM | unique (agency, mobile) partial; national ID encrypted + last4; due/done only on tasks | yes (own agency) |
 | support_tickets / support_messages | Tickets from agency, supplier or customer | requester check; status/priority checks; messages append-only | yes (requester, platform; internal notes platform-only in app) |
 | disputes / dispute_evidence | Booking disputes and evidence | one active dispute per booking (partial unique); decision consistent with status; evidence append-only | yes (buyer, supplier of the booking, platform) |

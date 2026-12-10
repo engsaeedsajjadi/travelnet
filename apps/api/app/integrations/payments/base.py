@@ -161,7 +161,33 @@ def get_payment_gateway() -> PaymentGateway:
     kind = get_settings().payment_gateway
     if kind == "sandbox":
         return SandboxPaymentGateway()
+    if kind == "http":
+        from app.integrations.payments.http import HttpPaymentGateway  # noqa: PLC0415
+
+        return HttpPaymentGateway()
     raise PaymentGatewayError(
-        "No payment gateway is configured. Implement a PSP adapter (docs/integrations) and "
-        "set PAYMENT_GATEWAY."
+        "No payment gateway is configured. Set PAYMENT_GATEWAY=http and PAYMENT_HTTP_* "
+        "(docs/integrations/README.md)."
     )
+
+
+async def callback_ref(request: object) -> str | None:
+    """Find the gateway token in a callback request (query string or form POST). The field
+    names come from PAYMENT_HTTP_CALLBACK_PARAMS; nothing else in the request is trusted."""
+    from starlette.requests import Request  # noqa: PLC0415
+
+    from app.integrations.templating import csv_values  # noqa: PLC0415
+
+    assert isinstance(request, Request)
+    names = ["gateway_ref", *sorted(csv_values(get_settings().payment_http_callback_params))]
+    values: dict[str, str] = {k: v for k, v in request.query_params.items()}
+    if request.method == "POST":
+        ctype = request.headers.get("content-type", "")
+        if "form" in ctype:
+            form = await request.form()
+            values.update({k: str(v) for k, v in form.items() if isinstance(v, str)})
+    for n in names:
+        v = values.get(n)
+        if v and len(v) <= 128:
+            return v
+    return None

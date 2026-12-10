@@ -42,6 +42,7 @@ from app.modules.marketplace.models import (
     Rfq,
     RfqOffer,
 )
+from app.modules.notifications.models import NotificationDelivery
 from app.modules.reference.models import City, Province
 from app.modules.subscriptions.models import (
     Subscription,
@@ -85,6 +86,7 @@ __all__ = [
     "LedgerAccount",
     "LoginEvent",
     "Notification",
+    "NotificationDelivery",
     "OfferRevision",
     "OtpRequest",
     "Partnership",

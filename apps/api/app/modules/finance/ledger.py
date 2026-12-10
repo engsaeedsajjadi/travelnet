@@ -23,6 +23,7 @@ PLATFORM_ACCOUNTS: dict[str, tuple[str, str, str, bool]] = {
     "commission_revenue": ("revenue", "credit", "درآمد کمیسیون تراول‌نت", True),
     "refunds_payable": ("liability", "credit", "بازپرداخت‌های در انتظار", False),
     "subscription_revenue": ("revenue", "credit", "درآمد اشتراک", True),
+    "vat_payable": ("liability", "credit", "مالیات بر ارزش افزوده پرداختنی", False),
 }
 
 

@@ -4389,6 +4389,20 @@
         "title": "DocumentOut",
         "type": "object"
       },
+      "EmailTestIn": {
+        "properties": {
+          "to": {
+            "format": "email",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "title": "EmailTestIn",
+        "type": "object"
+      },
       "EntryLineOut": {
         "properties": {
           "account": {
@@ -4819,9 +4833,19 @@
       },
       "IntegrationsOut": {
         "properties": {
+          "email": {
+            "$ref": "#/components/schemas/IntegrationStatus"
+          },
           "environment": {
             "title": "Environment",
             "type": "string"
+          },
+          "notifications": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Notifications",
+            "type": "object"
           },
           "payment": {
             "$ref": "#/components/schemas/IntegrationStatus"
@@ -4831,6 +4855,9 @@
           },
           "storage": {
             "$ref": "#/components/schemas/IntegrationStatus"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/TaxStatus"
           },
           "travel_adapters": {
             "items": {
@@ -4844,8 +4871,11 @@
         "required": [
           "environment",
           "sms",
+          "email",
           "payment",
           "storage",
+          "notifications",
+          "tax",
           "travel_adapters"
         ],
         "title": "IntegrationsOut",
@@ -5089,6 +5119,10 @@
             "title": "Due At",
             "type": "string"
           },
+          "einvoice_status": {
+            "title": "Einvoice Status",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -5169,6 +5203,10 @@
             "title": "Tax Amount",
             "type": "integer"
           },
+          "tax_rate_bps": {
+            "title": "Tax Rate Bps",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -5185,10 +5223,12 @@
           "period_start",
           "period_end",
           "amount",
+          "tax_rate_bps",
           "tax_amount",
           "total",
           "currency",
           "status",
+          "einvoice_status",
           "issued_at",
           "due_at",
           "paid_at",
@@ -11070,6 +11110,39 @@
         "title": "TaskOut",
         "type": "object"
       },
+      "TaxStatus": {
+        "properties": {
+          "einvoice_mode": {
+            "title": "Einvoice Mode",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "pending_exports": {
+            "title": "Pending Exports",
+            "type": "integer"
+          },
+          "seller_configured": {
+            "title": "Seller Configured",
+            "type": "boolean"
+          },
+          "vat_rate_bps": {
+            "title": "Vat Rate Bps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "vat_rate_bps",
+          "einvoice_mode",
+          "seller_configured",
+          "pending_exports",
+          "notes"
+        ],
+        "title": "TaxStatus",
+        "type": "object"
+      },
       "TicketDetailOut": {
         "properties": {
           "agency_id": {
@@ -13893,6 +13966,57 @@
           }
         ],
         "summary": "Integrations Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/integrations/email/test": {
+      "post": {
+        "description": "Send a test e-mail through the configured adapter.",
+        "operationId": "email_test_api_v1_admin_integrations_email_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Email Test Api V1 Admin Integrations Email Test Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Email Test",
         "tags": [
           "admin"
         ]

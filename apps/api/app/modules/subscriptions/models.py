@@ -132,6 +132,15 @@ class SubscriptionInvoice(UUIDPk, Base):
             name="method_valid",
         ),
         CheckConstraint("status <> 'paid' OR paid_at IS NOT NULL", name="paid_consistent"),
+        CheckConstraint(
+            "einvoice_status IN ('not_required','pending','exported','submitted','failed')",
+            name="einvoice_status_valid",
+        ),
+        Index(
+            "ix_subscription_invoices_einvoice_pending",
+            "paid_at",
+            postgresql_where=text("einvoice_status = 'pending'"),
+        ),
         Index("ix_subscription_invoices_agency", "agency_id", "issued_at"),
         Index("ix_subscription_invoices_supplier", "supplier_id", "issued_at"),
     )
@@ -151,7 +160,8 @@ class SubscriptionInvoice(UUIDPk, Base):
     period_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     period_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # VAT rules need the user's accountant (B-07); 0 until configured.
+    # VAT_RATE_BPS (default 0 until the accountant confirms, B-07); fixed when issued.
+    tax_rate_bps: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     tax_amount: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
     total: Mapped[int] = mapped_column(BigInteger, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
@@ -162,6 +172,12 @@ class SubscriptionInvoice(UUIDPk, Base):
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     payment_method: Mapped[str | None] = mapped_column(String(8))
+    # Electronic invoice (سامانه مودیان) hand-off, see EINVOICE_MODE.
+    einvoice_status: Mapped[str] = mapped_column(
+        String(12), nullable=False, server_default="not_required"
+    )
+    einvoice_ref: Mapped[str | None] = mapped_column(String(120))
+    einvoice_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     journal_entry_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         # use_alter breaks the journal_entries -> payments -> invoices -> journal_entries cycle

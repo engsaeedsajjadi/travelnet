@@ -8,6 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.auth import (
     Principal,
@@ -22,6 +23,7 @@ from app.core.auth import (
 from app.core.db import DbContext, apply_context, get_db
 from app.core.errors import NotFound
 from app.core.pagination import Page, PageParams, page_params
+from app.integrations.payments.base import callback_ref
 from app.modules.agencies.models import Agency
 from app.modules.bookings import service as bookings
 from app.modules.bookings.router import IDEMPOTENCY_KEY
@@ -202,14 +204,20 @@ def customer_payments(
 # ================================================================ gateway callback
 
 
-@payments_router.get("/callback", include_in_schema=False)
-def payment_callback(
-    gateway_ref: str = Query(max_length=128), db: Session = Depends(get_db)
-) -> RedirectResponse:
-    """The gateway sends the payer's browser here. Nothing in the request is trusted: the
-    payment is verified with the gateway server-to-server, once."""
+@payments_router.api_route("/callback", methods=["GET", "POST"], include_in_schema=False)
+async def payment_callback(request: Request, db: Session = Depends(get_db)) -> RedirectResponse:
+    """The gateway sends the payer's browser here (GET or form POST, per PSP). Nothing in the
+    request is trusted except the token used to find the payment: the payment is verified
+    with the gateway server-to-server, once."""
+    ref = await callback_ref(request)
+    if ref is None:
+        raise NotFound("Payment not found", code="payment_not_found")
+    return await run_in_threadpool(_complete_by_ref, db, ref)
+
+
+def _complete_by_ref(db: Session, ref: str) -> RedirectResponse:
     apply_context(db, DbContext(is_platform=True))
-    p = service.find_payment_by_gateway_ref(db, gateway_ref)
+    p = service.find_payment_by_gateway_ref(db, ref)
     p = service.complete_payment(db, p.id)
     return RedirectResponse(service.payment_return_url(p), status_code=303)
 

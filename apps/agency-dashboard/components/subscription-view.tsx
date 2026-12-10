@@ -233,6 +233,12 @@ export function SubscriptionView({ tenant }: { tenant: Tenant }) {
                       </span>
                       <span className="font-medium">
                         {formatMoney({ amount: inv.total, currency: inv.currency })}
+                        {inv.tax_amount > 0 ? (
+                          <span className="text-fg-muted block text-xs font-normal">
+                            شامل {formatMoney({ amount: inv.tax_amount, currency: inv.currency })}{" "}
+                            مالیات بر ارزش افزوده
+                          </span>
+                        ) : null}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">

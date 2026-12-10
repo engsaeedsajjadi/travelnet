@@ -19,7 +19,8 @@ import type { Integrations } from "@/lib/types";
 type Status = Integrations["sms"];
 
 const NAMES: Record<string, string> = {
-  sms: "پیامک (OTP)",
+  sms: "پیامک (OTP و اعلان‌ها)",
+  email: "ایمیل",
   payment: "درگاه پرداخت",
   storage: "ذخیره‌سازی فایل",
 };
@@ -51,6 +52,18 @@ export default function IntegrationsPage() {
     queryFn: () => api<Integrations>("/admin/integrations"),
   });
   const [mobile, setMobile] = useState("");
+  const [to, setTo] = useState("");
+  const email = useMutation({
+    mutationFn: () =>
+      api<{ status: string; provider: string }>("/admin/integrations/email/test", {
+        method: "POST",
+        body: { to },
+      }),
+  });
+  const sendEmail = (e: FormEvent) => {
+    e.preventDefault();
+    email.mutate();
+  };
   const sms = useMutation({
     mutationFn: () =>
       api<{ status: string; provider: string }>("/admin/integrations/sms/test", {
@@ -77,15 +90,68 @@ export default function IntegrationsPage() {
   return (
     <div className="flex flex-col gap-6">
       <SandboxNotice>
-        مقادیر واقعی (کلید پیامک، درگاه، کلید رمزنگاری و فضای ذخیره‌سازی) فقط از طریق متغیرهای محیطی
-        سرور تنظیم می‌شوند؛ این صفحه هیچ رمزی را نمایش نمی‌دهد. راهنما: docs/integrations/README.md
+        مقادیر واقعی (پیامک، ایمیل، درگاه، مالیات، کلید رمزنگاری و فضای ذخیره‌سازی) فقط از طریق
+        متغیرهای محیطی سرور تنظیم می‌شوند؛ این صفحه هیچ رمزی را نمایش نمی‌دهد. راهنما:
+        docs/integrations/README.md
       </SandboxNotice>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard s={d.sms} />
+        <StatusCard s={d.email} />
         <StatusCard s={d.payment} />
         <StatusCard s={d.storage} />
       </div>
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="مالیات و فاکتور الکترونیکی"
+            action={
+              <Badge
+                tone={d.tax.seller_configured && d.tax.vat_rate_bps > 0 ? "success" : "warning"}
+              >
+                {d.tax.seller_configured && d.tax.vat_rate_bps > 0 ? "تنظیم شده" : "پیش‌فرض"}
+              </Badge>
+            }
+          />
+          <CardBody className="flex flex-col gap-1 text-sm">
+            <p>نرخ مالیات بر ارزش افزوده: {(d.tax.vat_rate_bps / 100).toLocaleString("fa-IR")}٪</p>
+            <p>
+              ارسال به سامانه مودیان:{" "}
+              {d.tax.einvoice_mode === "export"
+                ? `خروجی فایل برای حسابدار (${d.tax.pending_exports.toLocaleString("fa-IR")} در صف)`
+                : "غیرفعال"}
+            </p>
+            <p>مشخصات فروشنده: {d.tax.seller_configured ? "ثبت شده" : "ثبت نشده"}</p>
+            <p className="text-fg-muted">{d.tax.notes}</p>
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader
+            title="صف اعلان‌های پیامکی و ایمیلی"
+            description="ارسال هر دقیقه توسط سرویس زمان‌بند انجام می‌شود."
+          />
+          <CardBody>
+            <dl className="grid grid-cols-3 gap-3 text-sm sm:grid-cols-5">
+              {(
+                [
+                  ["pending", "در صف"],
+                  ["sending", "در حال ارسال"],
+                  ["sent", "ارسال شده"],
+                  ["skipped", "بدون گیرنده"],
+                  ["failed", "ناموفق"],
+                ] as const
+              ).map(([k, label]) => (
+                <div key={k} className="flex flex-col">
+                  <dt className="text-fg-muted">{label}</dt>
+                  <dd className="text-lg font-medium">
+                    {(d.notifications[k] ?? 0).toLocaleString("fa-IR")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </CardBody>
+        </Card>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader
             title="آزمایش پیامک"
@@ -112,8 +178,37 @@ export default function IntegrationsPage() {
         </Card>
         <Card>
           <CardHeader
+            title="آزمایش ایمیل"
+            description="یک ایمیل آزمایشی با پیکربندی فعلی ارسال می‌شود."
+          />
+          <CardBody>
+            <form onSubmit={sendEmail} className="flex flex-col gap-3">
+              {email.error ? <ErrorState message={errorMessage(email.error)} /> : null}
+              {email.data ? (
+                <p className="text-success text-sm">ارسال شد ({email.data.provider}).</p>
+              ) : null}
+              <Field
+                label="نشانی ایمیل"
+                type="email"
+                ltr
+                required
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+              <Button type="submit" loading={email.isPending}>
+                ارسال آزمایشی
+              </Button>
+            </form>
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader
             title="آزمایش درگاه"
-            description="پرداخت ۱٬۰۰۰ تومانی آزمایشی؛ در حالت Sandbox هیچ پولی جابه‌جا نمی‌شود."
+            description={
+              d.payment.mode === "sandbox"
+                ? "پرداخت ۱٬۰۰۰ تومانی آزمایشی؛ در حالت Sandbox هیچ پولی جابه‌جا نمی‌شود."
+                : "پرداخت ۱٬۰۰۰ تومانی با درگاه واقعی؛ مبلغ واقعاً از کارت کسر می‌شود."
+            }
           />
           <CardBody className="flex flex-col gap-3">
             {pay.error ? <ErrorState message={errorMessage(pay.error)} /> : null}

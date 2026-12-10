@@ -167,12 +167,29 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - E2E: web 16, agency all specs, admin 2 passed against local dev servers
 - Live smoke on desktop and mobile: product → OTP login → booking → sandbox gateway pay («پرداخت با موفقیت تأیید شد») → dispute; agency KPIs and mobile menu
 
-## Next: Phase 9 — Integrations (exact tasks)
+## Phase 9 — Integrations [x]
 
-1. Real PSP adapter (needs the provider Saeed chooses, merchant credentials, sandbox tests).
-2. Real SMS provider adapter (OTP + notifications) behind the existing interface.
-3. Supplier API adapters (one per contracted supplier, with their credentials and test environment).
-4. SMS / e-mail notifications for bookings, payments, tickets, disputes.
-5. Invoices to سامانه مودیان once the accountant confirms tax rules (B-07).
+- [x] Generic PSP adapter `PAYMENT_GATEWAY=http` (request / start GET or POST / verify with amount check / optional refund; rial or toman; JSON or form); callback by GET or form POST with configurable token fields; admin gateway test works with any adapter
+- [x] Plain-text SMS for notifications (`SMS_HTTP_TEXT_*`), e-mail adapter (console / SMTP) with admin test
+- [x] Notification outbox: SMS + e-mail copies of in-app notifications (configurable kinds, texts, switches), retries with backoff, masked recipients, platform-only RLS; customers now get booking notifications
+- [x] VAT on TravelNet invoices (`VAT_RATE_BPS`, default 0) posted to `vat_payable`; seller details; e-invoice JSON export queue (`EINVOICE_MODE=export`, `app.cli export-einvoices`)
+- [x] `scheduler` service in Docker Compose for all periodic jobs (Redis lock per job)
+- [x] Admin integrations page: e-mail, tax / e-invoice and outbox cards; e-mail test
+- [ ] Real accounts (PSP, SMS line, SMTP, tax portal) → owner fills `.env`; then run each admin test
+- [ ] Supplier API adapters → one per contracted supplier (needs their docs and test credentials)
+
+## Test results (2026-12-10, Phase 9)
+
+- API: 192 passed (16 new: PSP adapter request/verify/refund/amount tampering/toman conversion/form POST start, top-up through the PSP with a form-POST callback, failed verify, admin gateway test, production https guard, notification delivery SMS + e-mail, retry/failed/skipped, kind filter, outbox RLS, VAT + ledger + e-invoice export once, scheduler lock); ruff, mypy, `alembic check` clean; migration round trip OK
+- Frontend: unit tests, lint, typecheck, prettier clean
+
+## Next: Phase 10 — Quality and release (exact tasks)
+
+1. Security review (OWASP ASVS checklist, dependency audit, secrets scan, rate limits, headers).
+2. Load test of search, booking and payment callback; database index review.
+3. Backup / restore drill and runbooks (deploy, rollback, incident, key rotation).
+4. Production deployment templates (TLS, domains, S3, Sentry, monitoring alerts).
+5. Backlog from earlier phases: supplier team management UI, bulk inventory calendar editor.
+6. Release checklist and v1.0 tag.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

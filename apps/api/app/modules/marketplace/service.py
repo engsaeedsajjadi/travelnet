@@ -115,17 +115,23 @@ def notify(
     *,
     agency_id: uuid.UUID | None = None,
     supplier_id: uuid.UUID | None = None,
+    user_id: uuid.UUID | None = None,
     body: str | None = None,
     link: str | None = None,
     data: dict[str, Any] | None = None,
 ) -> None:
-    """Append an in-app notification for another tenant. Core INSERT without RETURNING:
-    the writer usually cannot read the recipient's notifications."""
+    """Append an in-app notification for another tenant or a customer, and queue its SMS /
+    e-mail copy (Phase 9). Core INSERT without RETURNING: the writer usually cannot read the
+    recipient's notifications."""
+    from app.modules.notifications.service import enqueue  # noqa: PLC0415
+
+    nid = uuid.uuid4()
     db.execute(
         insert(Notification).values(
-            id=uuid.uuid4(),
+            id=nid,
             agency_id=agency_id,
             supplier_id=supplier_id,
+            user_id=user_id,
             kind=kind,
             title=title,
             body=body,
@@ -133,6 +139,7 @@ def notify(
             data={k: str(v) for k, v in (data or {}).items()},
         )
     )
+    enqueue(db, nid, kind)
 
 
 def _fmt_amount(amount: int, currency: str) -> str:

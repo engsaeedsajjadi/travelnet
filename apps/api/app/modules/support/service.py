@@ -89,15 +89,7 @@ def _notify_requester(
 
 
 def _notify_user(db: Session, user_id: uuid.UUID, kind: str, title: str, link: str) -> None:
-    from sqlalchemy import insert  # noqa: PLC0415
-
-    from app.modules.marketplace.models import Notification  # noqa: PLC0415
-
-    db.execute(
-        insert(Notification).values(
-            id=uuid.uuid4(), user_id=user_id, kind=kind, title=title, link=link, data={}
-        )
-    )
+    notify(db, kind, title, user_id=user_id, link=link)
 
 
 # ================================================================ tickets

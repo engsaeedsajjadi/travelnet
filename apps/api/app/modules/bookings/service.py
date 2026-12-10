@@ -278,6 +278,16 @@ def _notify_owner(db: Session, b: Booking, kind: str, title: str, body: str | No
             link=_owner_link(b),
             data={"booking_id": b.id},
         )
+    elif b.customer_user_id is not None:
+        notify(
+            db,
+            kind,
+            title,
+            user_id=b.customer_user_id,
+            body=body,
+            link=_owner_link(b),
+            data={"booking_id": b.id},
+        )
 
 
 def _new_reference() -> str:

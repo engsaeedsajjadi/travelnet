@@ -10,6 +10,7 @@ import httpx
 import structlog
 
 from app.core.config import get_settings
+from app.integrations.templating import fill as _fill
 
 
 class SmsProvider(Protocol):
@@ -17,6 +18,8 @@ class SmsProvider(Protocol):
     is_sandbox: bool
 
     def send_otp(self, mobile: str, code: str) -> None: ...
+
+    def send_text(self, mobile: str, text: str) -> None: ...
 
 
 class ConsoleSmsProvider:
@@ -30,6 +33,9 @@ class ConsoleSmsProvider:
             "SANDBOX_SMS_NOT_SENT", mobile=mobile, dev_otp_code_for_local_testing=code
         )
 
+    def send_text(self, mobile: str, text: str) -> None:
+        structlog.get_logger("sms.console").info("SANDBOX_SMS_NOT_SENT", mobile=mobile, text=text)
+
 
 @dataclass
 class InMemorySmsProvider:
@@ -38,9 +44,13 @@ class InMemorySmsProvider:
     name: str = "memory"
     is_sandbox: bool = True
     outbox: list[tuple[str, str]] = field(default_factory=list)
+    texts: list[tuple[str, str]] = field(default_factory=list)
 
     def send_otp(self, mobile: str, code: str) -> None:
         self.outbox.append((mobile, code))
+
+    def send_text(self, mobile: str, text: str) -> None:
+        self.texts.append((mobile, text))
 
     def last_code_for(self, mobile: str) -> str:
         for m, c in reversed(self.outbox):
@@ -51,21 +61,6 @@ class InMemorySmsProvider:
 
 class SmsDeliveryError(Exception):
     pass
-
-
-def _fill(value: Any, params: dict[str, str]) -> Any:
-    """Substitute {placeholders} inside string leaves of the parsed JSON template only,
-    so user-controlled values can never alter the JSON structure."""
-    if isinstance(value, str):
-        out = value
-        for k, v in params.items():
-            out = out.replace("{" + k + "}", v)
-        return out
-    if isinstance(value, dict):
-        return {k: _fill(v, params) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_fill(v, params) for v in value]
-    return value
 
 
 class HttpSmsProvider:
@@ -89,10 +84,18 @@ class HttpSmsProvider:
         self._client = client or httpx.Client(timeout=s.sms_http_timeout_seconds)
         self._template = json.loads(s.sms_http_body_template)
 
-    def build_request(self, mobile: str, code: str) -> httpx.Request:
+    def _request(self, url: str, template: Any, params: dict[str, str]) -> httpx.Request:
         s = self._s
-        message = s.sms_otp_message.replace("{code}", code)
-        params = {
+        body = _fill(template, params)
+        key = s.sms_http_api_key.get_secret_value() if s.sms_http_api_key else ""
+        headers = {s.sms_http_auth_header: f"{s.sms_http_auth_scheme} {key}".strip()}
+        if s.sms_http_method == "GET":
+            return self._client.build_request("GET", url, params=body, headers=headers)
+        return self._client.build_request("POST", url, json=body, headers=headers)
+
+    def _params(self, mobile: str, code: str, message: str) -> dict[str, str]:
+        s = self._s
+        return {
             "mobile": mobile,
             "mobile_local": "0" + mobile.removeprefix("+98"),
             "code": code,
@@ -100,22 +103,40 @@ class HttpSmsProvider:
             "template": s.sms_http_otp_template or "",
             "message": message,
         }
-        body = _fill(self._template, params)
-        key = s.sms_http_api_key.get_secret_value() if s.sms_http_api_key else ""
-        headers = {s.sms_http_auth_header: f"{s.sms_http_auth_scheme} {key}".strip()}
-        url = s.sms_http_url or ""
-        if s.sms_http_method == "GET":
-            return self._client.build_request("GET", url, params=body, headers=headers)
-        return self._client.build_request("POST", url, json=body, headers=headers)
 
-    def send_otp(self, mobile: str, code: str) -> None:
+    def build_request(self, mobile: str, code: str) -> httpx.Request:
+        message = self._s.sms_otp_message.replace("{code}", code)
+        return self._request(
+            self._s.sms_http_url or "", self._template, self._params(mobile, code, message)
+        )
+
+    def build_text_request(self, mobile: str, text: str) -> httpx.Request:
+        """Plain message (notifications). Uses SMS_HTTP_TEXT_URL / SMS_HTTP_TEXT_BODY_TEMPLATE
+        when the provider's plain-send endpoint differs from its OTP endpoint."""
+        s = self._s
+        template = (
+            json.loads(s.sms_http_text_body_template)
+            if s.sms_http_text_body_template
+            else self._template
+        )
+        return self._request(
+            s.sms_http_text_url or s.sms_http_url or "", template, self._params(mobile, "", text)
+        )
+
+    def _send(self, req: httpx.Request) -> None:
         try:
-            resp = self._client.send(self.build_request(mobile, code))
+            resp = self._client.send(req)
         except httpx.HTTPError as exc:
             raise SmsDeliveryError(f"SMS provider unreachable: {type(exc).__name__}") from exc
         if resp.status_code >= 300:
             structlog.get_logger("sms.http").error("sms_failed", status=resp.status_code)
             raise SmsDeliveryError(f"SMS provider returned HTTP {resp.status_code}")
+
+    def send_otp(self, mobile: str, code: str) -> None:
+        self._send(self.build_request(mobile, code))
+
+    def send_text(self, mobile: str, text: str) -> None:
+        self._send(self.build_text_request(mobile, text))
 
 
 _provider: SmsProvider | None = None

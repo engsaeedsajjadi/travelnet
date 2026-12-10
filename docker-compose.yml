@@ -31,6 +31,7 @@ x-api-env: &api-env
   S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
   S3_SECRET_KEY: ${S3_SECRET_KEY:-}
   S3_REGION: ${S3_REGION:-us-east-1}
+  EINVOICE_EXPORT_DIR: /data/einvoices
   LOG_JSON: "true"
   CORS_ORIGINS: '["http://localhost:8080"]'
 
@@ -72,11 +73,27 @@ services:
 
   api:
     image: travelnet/api:dev
+    # Every other setting (PAYMENT_HTTP_*, EMAIL/SMTP_*, NOTIFY_*, VAT_*, SELLER_*, ...) is
+    # read from .env; the values above take precedence.
+    env_file: [{ path: .env, required: false }]
     environment: *api-env
     volumes: [uploads:/data/uploads]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+
+  # Periodic jobs: notification outbox, booking hold expiry, refunds, subscriptions,
+  # e-invoice export (python -m app.cli scheduler). Safe to run more than one replica.
+  scheduler:
+    image: travelnet/api:dev
+    env_file: [{ path: .env, required: false }]
+    environment: *api-env
+    command: ["python", "-m", "app.cli", "scheduler"]
+    volumes: [uploads:/data/uploads, einvoices:/data/einvoices]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
 
   web:
     image: travelnet/web:dev
@@ -124,3 +141,4 @@ volumes:
   pgdata:
   redisdata:
   uploads:
+  einvoices:
