@@ -557,6 +557,106 @@ def release_units(
     return inv
 
 
+def _move_units(
+    db: Session,
+    inv_id: uuid.UUID,
+    qty: int,
+    *,
+    change: str,
+    d_held: int,
+    d_sold: int,
+    guard: Any,
+    supplier_id: uuid.UUID,
+    actor: uuid.UUID | None,
+    reason: str | None,
+) -> Inventory:
+    if qty <= 0:
+        raise AppError("Quantity must be positive", code="validation_error", status_code=422)
+    res = db.execute(
+        update(Inventory)
+        .where(Inventory.id == inv_id, guard)
+        .values(
+            held_units=Inventory.held_units + d_held,
+            sold_units=Inventory.sold_units + d_sold,
+            version=Inventory.version + 1,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    if res.rowcount != 1:  # type: ignore[attr-defined]
+        code = "sold_out" if change == "sell" and d_held == 0 else "inventory_mismatch"
+        raise InvalidState("Inventory does not allow this change", code=code)
+    inv = db.execute(
+        select(Inventory).where(Inventory.id == inv_id).execution_options(populate_existing=True)
+    ).scalar_one()
+    _history(db, inv, supplier_id, change, actor=actor, d_held=d_held, d_sold=d_sold, reason=reason)
+    return inv
+
+
+def sell_units(
+    db: Session,
+    inv_id: uuid.UUID,
+    qty: int,
+    *,
+    from_hold: bool,
+    supplier_id: uuid.UUID,
+    actor: uuid.UUID | None,
+    reason: str | None = None,
+) -> Inventory:
+    """Mark units sold: either converting an existing hold, or directly against free units
+    (instant/allotment bookings). Both are single conditional UPDATEs."""
+    if from_hold:
+        guard = Inventory.held_units >= qty
+        return _move_units(
+            db,
+            inv_id,
+            qty,
+            change="sell",
+            d_held=-qty,
+            d_sold=qty,
+            guard=guard,
+            supplier_id=supplier_id,
+            actor=actor,
+            reason=reason,
+        )
+    guard = Inventory.held_units + Inventory.sold_units + qty <= Inventory.total_units
+    return _move_units(
+        db,
+        inv_id,
+        qty,
+        change="sell",
+        d_held=0,
+        d_sold=qty,
+        guard=guard,
+        supplier_id=supplier_id,
+        actor=actor,
+        reason=reason,
+    )
+
+
+def unsell_units(
+    db: Session,
+    inv_id: uuid.UUID,
+    qty: int,
+    *,
+    supplier_id: uuid.UUID,
+    actor: uuid.UUID | None,
+    reason: str | None = None,
+) -> Inventory:
+    """Return sold units to the pool (booking cancelled after confirmation)."""
+    return _move_units(
+        db,
+        inv_id,
+        qty,
+        change="cancel",
+        d_held=0,
+        d_sold=-qty,
+        guard=Inventory.sold_units >= qty,
+        supplier_id=supplier_id,
+        actor=actor,
+        reason=reason,
+    )
+
+
 # ---------------------------------------------------------------- pricing
 
 

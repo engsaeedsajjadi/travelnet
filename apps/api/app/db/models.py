@@ -1,6 +1,7 @@
 """Import every model so Alembic autogenerate and metadata see all tables."""
 
 from app.modules.agencies.models import Agency, AgencyBranch, AgencyDocument, AgencyUser
+from app.modules.bookings.models import Booking, BookingEvent, BookingItem, BookingPassenger
 from app.modules.catalog.models import (
     BusDetails,
     FlightDetails,
@@ -49,6 +50,10 @@ __all__ = [
     "AgencyDocument",
     "AgencyUser",
     "AuditLog",
+    "Booking",
+    "BookingEvent",
+    "BookingItem",
+    "BookingPassenger",
     "BusDetails",
     "City",
     "FlightDetails",

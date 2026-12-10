@@ -123,6 +123,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Bookings */
+        get: operations["admin_bookings_api_v1_admin_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Booking */
+        get: operations["admin_booking_api_v1_admin_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products": {
         parameters: {
             query?: never;
@@ -571,6 +605,100 @@ export interface paths {
         };
         /** Agency Audit Logs */
         get: operations["agency_audit_logs_api_v1_agencies_current_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Bookings */
+        get: operations["agency_bookings_api_v1_agencies_current_bookings_get"];
+        put?: never;
+        /**
+         * Agency Create Booking
+         * @description Book catalogue products or a price lock. Instant products with TravelNet capacity are
+         *     confirmed from the supplier's allotment; everything else waits for the supplier. No
+         *     payment is taken here, and a payment never confirms a booking.
+         */
+        post: operations["agency_create_booking_api_v1_agencies_current_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Booking */
+        get: operations["agency_booking_api_v1_agencies_current_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agency Cancel */
+        post: operations["agency_cancel_api_v1_agencies_current_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/bookings/{booking_id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Cancellation Quote */
+        get: operations["agency_cancellation_quote_api_v1_agencies_current_bookings__booking_id__cancellation_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agencies/current/bookings/{booking_id}/passengers/{passenger_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Agency Passenger Document
+         * @description Full document number. Every view is written to the security audit log.
+         */
+        get: operations["agency_passenger_document_api_v1_agencies_current_bookings__booking_id__passengers__passenger_id__document_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1231,6 +1359,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Bookings */
+        get: operations["customer_bookings_api_v1_me_bookings_get"];
+        put?: never;
+        /**
+         * Customer Create Booking
+         * @description Book public products at the B2C price. Same confirmation rules as agency bookings.
+         */
+        post: operations["customer_create_booking_api_v1_me_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Booking */
+        get: operations["customer_booking_api_v1_me_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Customer Cancel */
+        post: operations["customer_cancel_api_v1_me_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/bookings/{booking_id}/cancellation-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customer Cancellation Quote */
+        get: operations["customer_cancellation_quote_api_v1_me_bookings__booking_id__cancellation_quote_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/cities": {
         parameters: {
             query?: never;
@@ -1331,6 +1531,97 @@ export interface paths {
         get: operations["agency_directory_api_v1_suppliers_current_agency_directory_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Bookings */
+        get: operations["supplier_bookings_api_v1_suppliers_current_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier Booking */
+        get: operations["supplier_booking_api_v1_suppliers_current_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/bookings/{booking_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Supplier Confirm
+         * @description Confirm the reservation on the supplier's side (held capacity becomes sold).
+         */
+        post: operations["supplier_confirm_api_v1_suppliers_current_bookings__booking_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/bookings/{booking_id}/passengers/{passenger_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supplier Passenger Document
+         * @description Full document number, for issuing the service. Every view is security-audited.
+         */
+        get: operations["supplier_passenger_document_api_v1_suppliers_current_bookings__booking_id__passengers__passenger_id__document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/current/bookings/{booking_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Supplier Reject */
+        post: operations["supplier_reject_api_v1_suppliers_current_bookings__booking_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2150,6 +2441,195 @@ export interface components {
              */
             kind: "license" | "registration" | "contract" | "national_card" | "other";
         };
+        /**
+         * BookingCreateIn
+         * @description Either catalogue ``items`` or a marketplace ``price_lock_id`` (B2B only).
+         */
+        BookingCreateIn: {
+            /** Adults */
+            adults: number;
+            /**
+             * Children
+             * @default 0
+             */
+            children: number;
+            /** Contact Mobile */
+            contact_mobile?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /**
+             * Infants
+             * @default 0
+             */
+            infants: number;
+            /** Items */
+            items?: components["schemas"]["ItemIn"][];
+            /** Notes */
+            notes?: string | null;
+            /** Passengers */
+            passengers: components["schemas"]["PassengerIn"][];
+            /** Price Lock Id */
+            price_lock_id?: string | null;
+        };
+        /** BookingEventOut */
+        BookingEventOut: {
+            /** Actor Side */
+            actor_side: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** From Status */
+            from_status: string | null;
+            /** Note */
+            note: string | null;
+            /** To Status */
+            to_status: string;
+        };
+        /** BookingItemOut */
+        BookingItemOut: {
+            /** Amount */
+            amount: number;
+            /** Cancellation Rules */
+            cancellation_rules: {
+                [key: string]: unknown;
+            }[];
+            /** Held Units */
+            held_units: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Price Lines */
+            price_lines: {
+                [key: string]: unknown;
+            }[];
+            /** Product Id */
+            product_id: string | null;
+            /** Refundable */
+            refundable: boolean;
+            /**
+             * Service Date
+             * Format: date
+             */
+            service_date: string;
+            /** Service Type */
+            service_type: string;
+            /** Title */
+            title: string;
+            /** Unit Code */
+            unit_code: string | null;
+            /** Units */
+            units: number;
+        };
+        /** BookingOut */
+        BookingOut: {
+            /** Adults */
+            adults: number;
+            agency: components["schemas"]["PartyBrief"] | null;
+            /** Cancellation Penalty */
+            cancellation_penalty: number | null;
+            /** Channel */
+            channel: string;
+            /** Children */
+            children: number;
+            /** Closed At */
+            closed_at: string | null;
+            /** Confirmation Source */
+            confirmation_source: string | null;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Contact Mobile */
+            contact_mobile: string;
+            /** Contact Name */
+            contact_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Events */
+            events: components["schemas"]["BookingEventOut"][];
+            /** Hold Expires At */
+            hold_expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Infants */
+            infants: number;
+            /** Items */
+            items: components["schemas"]["BookingItemOut"][];
+            /** Notes */
+            notes: string | null;
+            /** Passengers */
+            passengers: components["schemas"]["PassengerOut"][];
+            /** Payment Status */
+            payment_status: string;
+            /** Price Lock Id */
+            price_lock_id: string | null;
+            /** Reference */
+            reference: string;
+            /** Refund Due */
+            refund_due: number | null;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason: string | null;
+            supplier: components["schemas"]["PartyBrief"];
+            /** Supplier Reference */
+            supplier_reference: string | null;
+            /** Total Amount */
+            total_amount: number;
+            /** Version */
+            version: number;
+        };
+        /** BookingSummaryOut */
+        BookingSummaryOut: {
+            agency: components["schemas"]["PartyBrief"] | null;
+            /** Channel */
+            channel: string;
+            /** Contact Name */
+            contact_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** First Service Date */
+            first_service_date: string | null;
+            /** Hold Expires At */
+            hold_expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Passengers */
+            passengers: number;
+            /** Payment Status */
+            payment_status: string;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+            supplier: components["schemas"]["PartyBrief"];
+            /** Title */
+            title: string | null;
+            /** Total Amount */
+            total_amount: number;
+        };
         /** BranchIn */
         BranchIn: {
             /** Address */
@@ -2249,6 +2729,34 @@ export interface components {
              */
             service_type: "bus";
         };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason?: string | null;
+            /** Version */
+            version?: number | null;
+        };
+        /** CancellationQuoteOut */
+        CancellationQuoteOut: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Is Final
+             * @default false
+             */
+            is_final: boolean;
+            /** Penalty */
+            penalty: number;
+            /** Refund Due */
+            refund_due: number;
+            /** Status */
+            status: string;
+        };
         /** CancellationRule */
         CancellationRule: {
             /** Hours Before */
@@ -2301,6 +2809,13 @@ export interface components {
             name_fa: string;
             /** Province Code */
             province_code: string;
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /** Note */
+            note?: string | null;
+            /** Supplier Reference */
+            supplier_reference?: string | null;
         };
         /** ConnectionIn */
         ConnectionIn: {
@@ -2659,6 +3174,26 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ItemIn */
+        ItemIn: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Service Date
+             * Format: date
+             */
+            service_date: string;
+            /** Unit Code */
+            unit_code?: string | null;
+            /**
+             * Units
+             * @default 0
+             */
+            units: number;
+        };
         /** LoginEventOut */
         LoginEventOut: {
             /**
@@ -2934,6 +3469,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[BookingSummaryOut] */
+        Page_BookingSummaryOut_: {
+            /** Items */
+            items: components["schemas"]["BookingSummaryOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[OfferOut] */
         Page_OfferOut_: {
             /** Items */
@@ -3095,6 +3641,82 @@ export interface components {
             name_en?: string | null;
             /** Name Fa */
             name_fa: string;
+        };
+        /** PassengerDocumentOut */
+        PassengerDocumentOut: {
+            /** Document Number */
+            document_number: string;
+            /** Document Type */
+            document_type: string;
+            /**
+             * Passenger Id
+             * Format: uuid
+             */
+            passenger_id: string;
+        };
+        /** PassengerIn */
+        PassengerIn: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Document Expiry */
+            document_expiry?: string | null;
+            /** Document Number */
+            document_number: string;
+            /**
+             * Document Type
+             * @enum {string}
+             */
+            document_type: "national_id" | "passport";
+            /** First Name */
+            first_name: string;
+            /** First Name En */
+            first_name_en?: string | null;
+            /** Gender */
+            gender?: ("male" | "female") | null;
+            /** Last Name */
+            last_name: string;
+            /** Last Name En */
+            last_name_en?: string | null;
+            /**
+             * Nationality
+             * @default IR
+             */
+            nationality: string;
+            /**
+             * Pax Type
+             * @enum {string}
+             */
+            pax_type: "adult" | "child" | "infant";
+        };
+        /** PassengerOut */
+        PassengerOut: {
+            /** Birth Date */
+            birth_date: string | null;
+            /** Document Expiry */
+            document_expiry: string | null;
+            /** Document Last4 */
+            document_last4: string;
+            /** Document Type */
+            document_type: string;
+            /** First Name */
+            first_name: string;
+            /** First Name En */
+            first_name_en: string | null;
+            /** Gender */
+            gender: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Name */
+            last_name: string;
+            /** Last Name En */
+            last_name_en: string | null;
+            /** Nationality */
+            nationality: string;
+            /** Pax Type */
+            pax_type: string;
         };
         /** PasswordLoginIn */
         PasswordLoginIn: {
@@ -3481,6 +4103,11 @@ export interface components {
         RefreshIn: {
             /** Refresh Token */
             refresh_token: string;
+        };
+        /** RejectIn */
+        RejectIn: {
+            /** Reason */
+            reason: string;
         };
         /** ReviewIn */
         ReviewIn: {
@@ -4460,6 +5087,73 @@ export interface operations {
             };
         };
     };
+    admin_bookings_api_v1_admin_bookings_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                q?: string | null;
+                agency_id?: string | null;
+                supplier_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BookingSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_booking_api_v1_admin_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_list_products_api_v1_admin_catalog_products_get: {
         parameters: {
             query?: {
@@ -5371,6 +6065,216 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AuditLogOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_bookings_api_v1_agencies_current_bookings_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                q?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BookingSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_create_booking_api_v1_agencies_current_bookings_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per booking attempt; reuse it when retrying the same request. */
+                "Idempotency-Key": string;
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_booking_api_v1_agencies_current_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_cancel_api_v1_agencies_current_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_cancellation_quote_api_v1_agencies_current_bookings__booking_id__cancellation_quote_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_passenger_document_api_v1_agencies_current_bookings__booking_id__passengers__passenger_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+                passenger_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerDocumentOut"];
                 };
             };
             /** @description Validation Error */
@@ -6816,6 +7720,172 @@ export interface operations {
             };
         };
     };
+    customer_bookings_api_v1_me_bookings_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BookingSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_create_booking_api_v1_me_bookings_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per booking attempt; reuse it when retrying the same request. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_booking_api_v1_me_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_cancel_api_v1_me_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    customer_cancellation_quote_api_v1_me_bookings__booking_id__cancellation_quote_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancellationQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cities_api_v1_reference_cities_get: {
         parameters: {
             query?: {
@@ -7021,6 +8091,183 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AgencyDirectoryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_bookings_api_v1_suppliers_current_bookings_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                q?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BookingSummaryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_booking_api_v1_suppliers_current_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_confirm_api_v1_suppliers_current_bookings__booking_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_passenger_document_api_v1_suppliers_current_bookings__booking_id__passengers__passenger_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+                passenger_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassengerDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplier_reject_api_v1_suppliers_current_bookings__booking_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Supplier-ID"?: string | null;
+            };
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
                 };
             };
             /** @description Validation Error */

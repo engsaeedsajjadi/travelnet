@@ -2,6 +2,7 @@
 
     python -m app.cli create-platform-admin --mobile 09120000000 [--role platform_super_admin]
     python -m app.cli sms-test --mobile 09120000000
+    python -m app.cli expire-bookings   # run every few minutes (cron / scheduler)
 
 Creates (or promotes) a user and grants a platform role. The user must enrol TOTP MFA
 (POST /api/v1/auth/mfa/setup + /enable) before any admin endpoint will accept them.
@@ -59,6 +60,23 @@ def sms_test(mobile: str) -> str:
     return get_settings().sms_provider
 
 
+def expire_bookings() -> int:
+    """Expire booking requests whose supplier-confirmation window has passed and release
+    their held capacity. Safe to run concurrently (rows are claimed with SKIP LOCKED)."""
+    from app.core.db import DbContext, apply_context  # noqa: PLC0415
+    from app.modules.bookings.service import expire_holds  # noqa: PLC0415
+
+    total = 0
+    with get_sessionmaker()() as db:
+        while True:
+            with db.begin():
+                apply_context(db, DbContext(is_platform=True))
+                n = expire_holds(db)
+            total += n
+            if n == 0:
+                return total
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="travelnet")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -67,7 +85,10 @@ def main() -> None:
     p.add_argument("--role", default="platform_super_admin")
     t = sub.add_parser("sms-test")
     t.add_argument("--mobile", required=True)
+    sub.add_parser("expire-bookings")
     args = parser.parse_args()
+    if args.cmd == "expire-bookings":
+        print(f"Expired {expire_bookings()} booking request(s).")
     if args.cmd == "sms-test":
         print(f"Sent a test code via SMS_PROVIDER={sms_test(args.mobile)}.")
     if args.cmd == "create-platform-admin":

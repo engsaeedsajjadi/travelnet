@@ -13,6 +13,12 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.ratelimit import get_redis
 from app.modules.agencies.router import admin_agencies_router, agencies_router, branches_router
+from app.modules.bookings.router import (
+    admin_bookings_router,
+    agency_bookings_router,
+    customer_bookings_router,
+    supplier_bookings_router,
+)
 from app.modules.catalog.router import (
     admin_catalog_router,
     catalog_router,
@@ -80,6 +86,10 @@ def create_app() -> FastAPI:
         supplier_marketplace_router,
         notifications_router,
         admin_marketplace_router,
+        agency_bookings_router,
+        customer_bookings_router,
+        supplier_bookings_router,
+        admin_bookings_router,
     ):
         api.include_router(r)
     app.include_router(api)

@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     login_attempts_per_window: int = 10
     login_window_seconds: int = 900
 
+    # ---- Bookings -------------------------------------------------------------------------
+    # How long a request-mode booking holds inventory while waiting for the supplier.
+    booking_hold_minutes: int = Field(default=1440, ge=15, le=10080)
+
     # ---- SMS (see docs/integrations/README.md) ------------------------------------------
     # console: DEVELOPMENT ONLY, logs codes. memory: tests. http: generic JSON-over-HTTP
     # adapter configured entirely by the values below (works with most Iranian SMS APIs).

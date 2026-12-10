@@ -35,6 +35,7 @@ class P(StrEnum):
     SUPPLIER_DOCUMENTS_MANAGE = "supplier.documents.manage"
     SUPPLIER_PARTNERSHIPS_MANAGE = "supplier.partnerships.manage"
     SUPPLIER_OFFERS_MANAGE = "supplier.offers.manage"
+    SUPPLIER_BOOKINGS_MANAGE = "supplier.bookings.manage"
     # platform scope
     ADMIN_USERS_READ = "admin.users.read"
     ADMIN_USERS_MANAGE = "admin.users.manage"
@@ -49,6 +50,7 @@ class P(StrEnum):
     ADMIN_CONTRACTS_MANAGE = "admin.contracts.manage"
     ADMIN_INTEGRATIONS_READ = "admin.integrations.read"
     ADMIN_MARKETPLACE_READ = "admin.marketplace.read"
+    ADMIN_BOOKINGS_READ = "admin.bookings.read"
 
 
 PLATFORM_PERMISSIONS = {p for p in P if p.value.startswith("admin.")}
@@ -129,6 +131,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_CATALOG_MODERATE,
             P.ADMIN_INTEGRATIONS_READ,
             P.ADMIN_MARKETPLACE_READ,
+            P.ADMIN_BOOKINGS_READ,
         ],
     ),
     "platform_finance": (
@@ -152,6 +155,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_AGENCIES_READ,
             P.ADMIN_SUPPLIERS_READ,
             P.ADMIN_MARKETPLACE_READ,
+            P.ADMIN_BOOKINGS_READ,
         ],
     ),
     "supplier_owner": (
@@ -173,6 +177,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.SUPPLIER_DOCUMENTS_MANAGE,
             P.SUPPLIER_PARTNERSHIPS_MANAGE,
             P.SUPPLIER_OFFERS_MANAGE,
+            P.SUPPLIER_BOOKINGS_MANAGE,
         ],
     ),
     "supplier_operator": (
@@ -182,6 +187,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
         [
             P.SUPPLIER_READ,
             P.SUPPLIER_INVENTORY_MANAGE,
+            P.SUPPLIER_BOOKINGS_MANAGE,
         ],
     ),
 }
