@@ -3,7 +3,7 @@
 import { LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Logo } from "../components/logo";
 import { authCall } from "./api";
@@ -33,6 +33,20 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // Mobile drawer: focus moves into it, Escape closes it, the page behind does not scroll.
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
   const logout = async () => {
     await authCall("logout").catch(() => undefined);
     window.location.href = loginPath;
@@ -55,7 +69,7 @@ export function DashboardShell({
                 : "text-fg-muted hover:bg-surface-muted hover:text-fg",
             )}
           >
-            <item.icon className="size-4" />
+            <item.icon className="size-4 shrink-0" aria-hidden />
             {item.label}
           </Link>
         );
@@ -64,7 +78,13 @@ export function DashboardShell({
   );
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="border-border bg-surface hidden border-e lg:block">
+      <a
+        href="#main"
+        className="bg-surface text-fg focus:shadow-float sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+      >
+        پرش به محتوای اصلی
+      </a>
+      <aside className="border-border bg-surface sticky top-0 hidden h-dvh overflow-y-auto border-e lg:block">
         <div className="border-border flex h-16 items-center border-b px-5">
           <Logo />
         </div>
@@ -73,11 +93,17 @@ export function DashboardShell({
       {open ? (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <div className="bg-midnight-950/50 absolute inset-0" onClick={() => setOpen(false)} />
-          <aside className="bg-surface shadow-float absolute inset-y-0 start-0 w-72">
+          <aside className="bg-surface shadow-float absolute inset-y-0 start-0 w-72 overflow-y-auto">
             <div className="border-border flex h-16 items-center justify-between border-b px-5">
               <Logo />
-              <button type="button" aria-label="بستن منو" onClick={() => setOpen(false)}>
-                <X className="size-5" />
+              <button
+                ref={closeRef}
+                type="button"
+                aria-label="بستن منو"
+                className="hover:bg-surface-muted grid size-9 place-items-center rounded-md"
+                onClick={() => setOpen(false)}
+              >
+                <X className="size-5" aria-hidden />
               </button>
             </div>
             {sidebar}
@@ -88,13 +114,14 @@ export function DashboardShell({
         <header className="border-border bg-surface/80 sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 backdrop-blur lg:px-8">
           <button
             type="button"
-            className="lg:hidden"
+            className="hover:bg-surface-muted grid size-9 place-items-center rounded-md lg:hidden"
             aria-label="باز کردن منو"
+            aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            <Menu className="size-5" />
+            <Menu className="size-5" aria-hidden />
           </button>
-          <h1 className="text-fg text-sm font-bold">{title}</h1>
+          <h1 className="text-fg truncate text-sm font-bold">{title}</h1>
           <div className="ms-auto flex items-center gap-2">
             {headerExtra}
             <ThemeToggle />
@@ -104,11 +131,13 @@ export function DashboardShell({
               aria-label="خروج"
               className="text-fg-muted hover:bg-surface-muted hover:text-fg grid size-9 place-items-center rounded-md"
             >
-              <LogOut className="size-4" />
+              <LogOut className="size-4" aria-hidden />
             </button>
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

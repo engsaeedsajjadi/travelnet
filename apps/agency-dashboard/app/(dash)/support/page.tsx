@@ -1,4 +1,4 @@
-import { TicketsView } from "@/components/tickets-view";
+import { TicketsView } from "@travelnet/ui/app";
 
 export default function AgencySupportPage() {
   return <TicketsView tenant="agency" />;

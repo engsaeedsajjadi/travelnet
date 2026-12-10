@@ -99,7 +99,7 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - [x] B2C: `/me/bookings` for signed-in customers, public products only, B2C price
 - [x] B2B availability endpoint for agencies (`/marketplace/products/{id}/availability`)
 - [x] UI: agency booking form (from marketplace product or RFQ price lock), bookings list/detail with cancellation quote; supplier bookings inbox with confirm/reject; admin read-only bookings page
-- [ ] Customer-facing booking pages on the public web app → Phase 8
+- [x] Customer-facing booking pages on the public web app (Phase 8)
 - [ ] Real supplier API confirmation (adapter per supplier) → Phase 9, needs real credentials
 
 ## Test results (2026-12-10, Phase 5)
@@ -150,11 +150,29 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - Frontend unit: 30 passed; lint, typecheck, prettier clean
 - Live smoke (dev DB, data labelled «داده آزمون»): agency on a trial plan, CRM customer with task and audited ID reveal, ticket conversation with staff, dispute answered by the supplier and decided by admin with a partial refund to the agency wallet; supplier pays its subscription through the sandbox gateway
 
-## Next: Phase 8 — Frontends (exact tasks)
+## Phase 8 — Frontends [x]
 
-1. Public B2C web app: search, product pages, booking and payment for signed-in customers, "my bookings", tickets and disputes for customers.
-2. Agency dashboard home with real KPIs (bookings, revenue, wallet, open tasks/tickets).
-3. Accessibility and responsive pass on all dashboards (mobile nav, focus, contrast), Persian copy review.
-4. E2E tests (Playwright) for the main agency, supplier and admin flows of Phases 5–7.
+- [x] Public web: product page links to online booking; `/book/[id]` (login gate, Jalali service date, passengers, contact; one idempotency key per attempt); contact name defaults to the lead passenger
+- [x] Customer account: `/account/bookings` list and detail (sandbox gateway pay, payment return banner, cancellation quote/cancel, open a dispute), `/account/support`, `/account/disputes`; safe `next` redirect after login
+- [x] Shared support module in `@travelnet/ui/app` (tickets, disputes, open dispute) for agency, supplier and customer; passenger and payment helpers moved to `@travelnet/shared`
+- [x] Agency home KPIs: `GET /agencies/current/dashboard` (Jalali-month bookings and confirmed amount, pending supplier, unpaid, next 7 days, wallet only with finance permission, my/overdue tasks, open tickets, active disputes, subscription)
+- [x] Accessibility: skip link, focus management and Escape in the mobile drawer, scroll lock, sticky scrollable sidebar, aria labels
+- [x] E2E (Playwright): customer login/account/support/redirect safety; agency workspace (CRM, task, ticket, KPIs, subscription), plus existing flows
+- [ ] Supplier team management UI and bulk inventory calendar editor → Phase 10 backlog
+
+## Test results (2026-12-10, Phase 8)
+
+- API: 176 passed (dashboard KPIs, permission-gated wallet, tenant isolation); ruff clean; `alembic check` no changes (no schema change)
+- Frontend unit: contracts 4, shared 13, ui 8, admin 2, web 5, agency 22; lint, typecheck, prettier clean
+- E2E: web 16, agency all specs, admin 2 passed against local dev servers
+- Live smoke on desktop and mobile: product → OTP login → booking → sandbox gateway pay («پرداخت با موفقیت تأیید شد») → dispute; agency KPIs and mobile menu
+
+## Next: Phase 9 — Integrations (exact tasks)
+
+1. Real PSP adapter (needs the provider Saeed chooses, merchant credentials, sandbox tests).
+2. Real SMS provider adapter (OTP + notifications) behind the existing interface.
+3. Supplier API adapters (one per contracted supplier, with their credentials and test environment).
+4. SMS / e-mail notifications for bookings, payments, tickets, disputes.
+5. Invoices to سامانه مودیان once the accountant confirms tax rules (B-07).
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

@@ -1344,6 +1344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agencies/current/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agency Dashboard */
+        get: operations["agency_dashboard_api_v1_agencies_current_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agencies/current/disputes": {
         parameters: {
             query?: never;
@@ -3872,6 +3889,33 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /** AgencyDashboardOut */
+        AgencyDashboardOut: {
+            /** Active Disputes */
+            active_disputes: number;
+            bookings: components["schemas"]["BookingKpis"];
+            /**
+             * Currency
+             * @default IRR
+             */
+            currency: string;
+            /**
+             * Month Start
+             * Format: date-time
+             */
+            month_start: string;
+            /** My Open Tasks */
+            my_open_tasks: number;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tasks */
+            overdue_tasks: number;
+            /** Subscription Plan */
+            subscription_plan: string | null;
+            /** Subscription Status */
+            subscription_status: string | null;
+            wallet: components["schemas"]["WalletKpis"] | null;
+        };
         /** AgencyDecisionIn */
         AgencyDecisionIn: {
             /** Reason */
@@ -4285,6 +4329,19 @@ export interface components {
             unit_code: string | null;
             /** Units */
             units: number;
+        };
+        /** BookingKpis */
+        BookingKpis: {
+            /** Month Confirmed Amount */
+            month_confirmed_amount: number;
+            /** Month Count */
+            month_count: number;
+            /** Pending Supplier */
+            pending_supplier: number;
+            /** Unpaid Confirmed */
+            unpaid_confirmed: number;
+            /** Upcoming 7D */
+            upcoming_7d: number;
         };
         /** BookingOut */
         BookingOut: {
@@ -7828,6 +7885,15 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WalletKpis */
+        WalletKpis: {
+            /** Available */
+            available: number;
+            /** Balance */
+            balance: number;
+            /** Credit Limit */
+            credit_limit: number;
+        };
         /** WalletOut */
         WalletOut: {
             /** Account Id */
@@ -10631,6 +10697,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agency_dashboard_api_v1_agencies_current_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgencyDashboardOut"];
                 };
             };
             /** @description Validation Error */

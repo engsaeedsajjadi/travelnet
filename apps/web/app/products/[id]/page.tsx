@@ -4,7 +4,16 @@ import {
   formatMoney,
   toPersianDigits,
 } from "@travelnet/shared";
-import { Badge, Card, CardBody, CardHeader, EmptyState, SERVICE_LABELS } from "@travelnet/ui";
+import {
+  Badge,
+  buttonVariants,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+  SERVICE_LABELS,
+} from "@travelnet/ui";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
@@ -106,6 +115,14 @@ export default async function ProductPage({
               date ? `برای ${formatJalaliDate(date)} · ${toPersianDigits(pax)} نفر` : undefined
             }
           />
+          <div className="px-5 pt-4">
+            <Link
+              href={`/book/${p.id}?${new URLSearchParams({ ...(date ? { date } : {}), passengers: String(pax) }).toString()}`}
+              className={buttonVariants({ className: "w-full" })}
+            >
+              رزرو آنلاین
+            </Link>
+          </div>
           {!quote ? (
             <EmptyState title="تاریخ سفر را از صفحه جستجو انتخاب کنید" />
           ) : !quote.ok ? (
@@ -127,8 +144,8 @@ export default async function ProductPage({
                 </span>
               </p>
               <p className="text-fg-muted text-xs">
-                قیمت تا لحظه رزرو قطعی نیست و پیش از پرداخت دوباره از تأمین‌کننده استعلام می‌شود.
-                رزرو آنلاین در مرحله بعدی توسعه فعال می‌شود.
+                این قیمت تخمینی است؛ مبلغ نهایی هنگام ثبت رزرو از نرخ‌نامه تأمین‌کننده محاسبه
+                می‌شود.
               </p>
             </CardBody>
           )}

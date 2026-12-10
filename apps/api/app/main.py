@@ -26,6 +26,7 @@ from app.modules.catalog.router import (
     supplier_catalog_router,
 )
 from app.modules.crm.router import crm_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.documents.router import documents_router
 from app.modules.finance.router import (
     admin_finance_router,
@@ -115,6 +116,7 @@ def create_app() -> FastAPI:
         supplier_sub_router,
         admin_sub_router,
         crm_router,
+        dashboard_router,
         support_router,
         admin_support_router,
     ):

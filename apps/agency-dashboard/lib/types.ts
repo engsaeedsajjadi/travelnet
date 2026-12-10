@@ -86,3 +86,4 @@ export type Ticket = Schemas["TicketOut"];
 export type TicketDetail = Schemas["TicketDetailOut"];
 export type Dispute = Schemas["DisputeOut"];
 export type DisputeDetail = Schemas["DisputeDetailOut"];
+export type AgencyDashboard = Schemas["AgencyDashboardOut"];

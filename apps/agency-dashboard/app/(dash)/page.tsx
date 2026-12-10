@@ -1,13 +1,26 @@
 "use client";
 
-import { formatJalaliDate, toPersianDigits } from "@travelnet/shared";
+import { formatJalaliDate, formatMoney, toPersianDigits } from "@travelnet/shared";
 import { AGENCY_STATUS, Badge, Card, CardBody, CardHeader, ErrorState } from "@travelnet/ui";
 import { api, errorMessage } from "@travelnet/ui/app";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Clock, GitBranch, ShieldAlert, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarClock,
+  Clock,
+  GitBranch,
+  Gavel,
+  Hourglass,
+  LifeBuoy,
+  ListTodo,
+  ShieldAlert,
+  Ticket,
+  Users,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { useCurrentAgency } from "@/lib/use-agency";
-import type { Branch, Member } from "@/lib/types";
+import type { AgencyDashboard, Branch, Member } from "@/lib/types";
 
 export default function OverviewPage() {
   const agency = useCurrentAgency();
@@ -18,6 +31,11 @@ export default function OverviewPage() {
   const members = useQuery({
     queryKey: ["members"],
     queryFn: () => api<Member[]>("/agencies/current/members", { agency: true }),
+  });
+  const kpi = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<AgencyDashboard>("/agencies/current/dashboard", { agency: true }),
+    refetchInterval: 60_000,
   });
   if (!agency.data) return <ErrorState message={errorMessage(agency.error)} />;
   const a = agency.data;
@@ -47,6 +65,11 @@ export default function OverviewPage() {
             ) : null}
           </div>
         </Card>
+      ) : null}
+      {kpi.data ? (
+        <Kpis d={kpi.data} />
+      ) : kpi.error ? (
+        <ErrorState message={errorMessage(kpi.error)} />
       ) : null}
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
@@ -84,17 +107,95 @@ export default function OverviewPage() {
   );
 }
 
-function Stat({ icon: Icon, label, value }: { icon: typeof Users; label: string; value: string }) {
+function Kpis({ d }: { d: AgencyDashboard }) {
+  const n = (x: number) => toPersianDigits(x);
+  const money = (x: number) => formatMoney({ amount: x, currency: d.currency });
   return (
-    <Card className="flex items-center gap-4 p-5">
+    <section aria-label="آمار آژانس" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Stat
+        icon={Ticket}
+        label="رزروهای این ماه"
+        value={n(d.bookings.month_count)}
+        hint={`تأییدشده: ${money(d.bookings.month_confirmed_amount)}`}
+        href="/bookings"
+      />
+      <Stat
+        icon={Hourglass}
+        label="در انتظار تأمین‌کننده"
+        value={n(d.bookings.pending_supplier)}
+        hint={`تأییدشده و پرداخت‌نشده: ${n(d.bookings.unpaid_confirmed)}`}
+        href="/bookings"
+      />
+      <Stat
+        icon={CalendarClock}
+        label="سفرهای ۷ روز آینده"
+        value={n(d.bookings.upcoming_7d)}
+        href="/bookings"
+      />
+      {d.wallet ? (
+        <Stat
+          icon={Wallet}
+          label="موجودی قابل استفاده"
+          value={money(d.wallet.available)}
+          hint={`موجودی: ${money(d.wallet.balance)}`}
+          href="/finance"
+        />
+      ) : null}
+      <Stat
+        icon={ListTodo}
+        label="کارهای پیگیری من"
+        value={n(d.my_open_tasks)}
+        hint={d.overdue_tasks ? `${n(d.overdue_tasks)} مورد از مهلت گذشته` : undefined}
+        tone={d.overdue_tasks ? "danger" : undefined}
+        href="/crm"
+      />
+      <Stat icon={LifeBuoy} label="تیکت‌های باز" value={n(d.open_tickets)} href="/support" />
+      <Stat icon={Gavel} label="اعتراض‌های فعال" value={n(d.active_disputes)} href="/disputes" />
+      <Stat
+        icon={BadgeCheck}
+        label="اشتراک"
+        value={d.subscription_plan ?? "بدون اشتراک"}
+        href="/subscription"
+      />
+    </section>
+  );
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  hint,
+  href,
+  tone,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: string;
+  hint?: string;
+  href?: string;
+  tone?: "danger";
+}) {
+  const body = (
+    <Card className="hover:border-primary/40 flex h-full items-center gap-4 p-5 transition-colors">
       <span className="bg-surface-muted text-accent grid size-11 place-items-center rounded-md">
         <Icon className="size-5" aria-hidden />
       </span>
       <div>
         <p className="text-fg-muted text-xs">{label}</p>
         <p className="mt-1 text-lg font-bold">{value}</p>
+        {hint ? (
+          <p className={`text-xs ${tone === "danger" ? "text-danger" : "text-fg-muted"}`}>{hint}</p>
+        ) : null}
       </div>
     </Card>
+  );
+  return href ? (
+    <Link href={href} className="focus-visible:ring-ring rounded-lg focus-visible:ring-2">
+      {body}
+    </Link>
+  ) : (
+    body
   );
 }
 

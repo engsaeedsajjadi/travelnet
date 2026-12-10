@@ -47,7 +47,7 @@ export function SiteFooter() {
     <footer className="border-border mt-24 border-t">
       <div className="text-fg-muted mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm md:flex-row md:justify-between">
         <span>© تراول‌نت — شبکه ملی بازار سفر</span>
-        <span>نسخه پیش‌انتشار؛ رزرو آنلاین پس از اتصال تامین‌کنندگان مجاز فعال می‌شود.</span>
+        <span>نسخه پیش‌انتشار؛ فقط محصولات تأمین‌کنندگان احرازشده تراول‌نت قابل رزرو است.</span>
       </div>
     </footer>
   );

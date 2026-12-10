@@ -35,29 +35,6 @@ export const LIMIT_LABELS: Record<string, string> = {
   products: "محصولات",
 };
 
-export const TICKET_CATEGORIES: Array<{ value: string; label: string }> = [
-  { value: "booking", label: "رزرو" },
-  { value: "payment", label: "پرداخت و مالی" },
-  { value: "account", label: "حساب کاربری" },
-  { value: "technical", label: "مشکل فنی" },
-  { value: "other", label: "سایر" },
-];
-
-export const PRIORITIES: Array<{ value: string; label: string }> = [
-  { value: "low", label: "کم" },
-  { value: "normal", label: "عادی" },
-  { value: "high", label: "زیاد" },
-  { value: "urgent", label: "فوری" },
-];
-
-export const DISPUTE_REASONS: Array<{ value: string; label: string }> = [
-  { value: "service_not_provided", label: "خدمت ارائه نشد" },
-  { value: "quality", label: "کیفیت با توضیحات تطابق نداشت" },
-  { value: "overcharge", label: "مبلغ اضافه دریافت شد" },
-  { value: "cancellation", label: "اختلاف در لغو" },
-  { value: "other", label: "سایر" },
-];
-
 export const SLA_LABEL: Record<string, { label: string; tone: "neutral" | "warning" | "danger" }> =
   {
     ok: { label: "در مهلت", tone: "neutral" },

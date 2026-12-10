@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { BookingDetail, BookingLoading } from "@/components/booking-view";
-import { OpenDispute } from "@/components/open-dispute";
+import { OpenDispute } from "@travelnet/ui/app";
 import { paymentResult } from "@/lib/finance";
 import type { Booking, CancellationQuote, Page, Payment, PayResult } from "@/lib/types";
 
@@ -188,7 +188,7 @@ export default function AgencyBookingPage() {
                 ) : null}
               </div>
             ) : null}
-            {disputable ? <OpenDispute booking={b} /> : null}
+            {disputable ? <OpenDispute booking={b} tenant="agency" /> : null}
           </div>
         }
       />

@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Monitor } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { AccountShell } from "@/components/account-shell";
 
 interface Me {
   id: string;
@@ -56,72 +56,65 @@ export default function AccountPage() {
   }, [me.error, router]);
 
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto grid max-w-4xl gap-6 px-4 py-10">
-        <Card>
-          <CardHeader
-            title="حساب کاربری"
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  await authCall("logout");
-                  router.replace("/login");
-                }}
-              >
-                خروج
-              </Button>
-            }
-          />
-          <CardBody>
-            {me.isPending ? (
-              <Skeleton className="h-24" />
-            ) : me.error ? (
-              <ErrorState message={errorMessage(me.error)} onRetry={() => me.refetch()} />
-            ) : (
-              <ProfileForm key={me.data.id} me={me.data} />
-            )}
-          </CardBody>
-        </Card>
-        <Card>
-          <CardHeader
-            title="نشست‌های فعال"
-            description="دستگاه‌هایی که با حساب شما وارد شده‌اند."
-          />
-          <CardBody className="divide-border flex flex-col divide-y p-0">
-            {sessions.data
-              ?.filter((s) => !s.revoked_at)
-              .map((s) => (
-                <div key={s.id} className="flex items-center gap-4 px-5 py-3 text-sm">
-                  <Monitor className="text-fg-muted size-4" aria-hidden />
-                  <div className="min-w-0 flex-1">
-                    <p className="ltr truncate">{s.user_agent ?? "—"}</p>
-                    <p className="text-fg-muted text-xs">
-                      {s.last_used_at ? formatJalaliDateTime(s.last_used_at) : ""} ·{" "}
-                      <span className="ltr">{s.ip_address ?? ""}</span>
-                    </p>
-                  </div>
-                  {s.is_current ? (
-                    <Badge tone="info">این دستگاه</Badge>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => revoke.mutate(s.id)}
-                      loading={revoke.isPending && revoke.variables === s.id}
-                    >
-                      خروج از این دستگاه
-                    </Button>
-                  )}
+    <AccountShell>
+      <Card>
+        <CardHeader
+          title="حساب کاربری"
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={async () => {
+                await authCall("logout");
+                router.replace("/login");
+              }}
+            >
+              خروج
+            </Button>
+          }
+        />
+        <CardBody>
+          {me.isPending ? (
+            <Skeleton className="h-24" />
+          ) : me.error ? (
+            <ErrorState message={errorMessage(me.error)} onRetry={() => me.refetch()} />
+          ) : (
+            <ProfileForm key={me.data.id} me={me.data} />
+          )}
+        </CardBody>
+      </Card>
+      <Card>
+        <CardHeader title="نشست‌های فعال" description="دستگاه‌هایی که با حساب شما وارد شده‌اند." />
+        <CardBody className="divide-border flex flex-col divide-y p-0">
+          {sessions.data
+            ?.filter((s) => !s.revoked_at)
+            .map((s) => (
+              <div key={s.id} className="flex items-center gap-4 px-5 py-3 text-sm">
+                <Monitor className="text-fg-muted size-4" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="ltr truncate">{s.user_agent ?? "—"}</p>
+                  <p className="text-fg-muted text-xs">
+                    {s.last_used_at ? formatJalaliDateTime(s.last_used_at) : ""} ·{" "}
+                    <span className="ltr">{s.ip_address ?? ""}</span>
+                  </p>
                 </div>
-              ))}
-          </CardBody>
-        </Card>
-      </main>
-      <SiteFooter />
-    </>
+                {s.is_current ? (
+                  <Badge tone="info">این دستگاه</Badge>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => revoke.mutate(s.id)}
+                    loading={revoke.isPending && revoke.variables === s.id}
+                  >
+                    خروج از این دستگاه
+                  </Button>
+                )}
+              </div>
+            ))}
+        </CardBody>
+      </Card>
+    </AccountShell>
   );
 }
 

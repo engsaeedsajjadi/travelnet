@@ -393,6 +393,84 @@
         "title": "AgencyCreateIn",
         "type": "object"
       },
+      "AgencyDashboardOut": {
+        "properties": {
+          "active_disputes": {
+            "title": "Active Disputes",
+            "type": "integer"
+          },
+          "bookings": {
+            "$ref": "#/components/schemas/BookingKpis"
+          },
+          "currency": {
+            "default": "IRR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "month_start": {
+            "format": "date-time",
+            "title": "Month Start",
+            "type": "string"
+          },
+          "my_open_tasks": {
+            "title": "My Open Tasks",
+            "type": "integer"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tasks": {
+            "title": "Overdue Tasks",
+            "type": "integer"
+          },
+          "subscription_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Plan"
+          },
+          "subscription_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Status"
+          },
+          "wallet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WalletKpis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "month_start",
+          "bookings",
+          "wallet",
+          "my_open_tasks",
+          "overdue_tasks",
+          "open_tickets",
+          "active_disputes",
+          "subscription_status",
+          "subscription_plan"
+        ],
+        "title": "AgencyDashboardOut",
+        "type": "object"
+      },
       "AgencyDecisionIn": {
         "properties": {
           "reason": {
@@ -1789,6 +1867,39 @@
           "amount"
         ],
         "title": "BookingItemOut",
+        "type": "object"
+      },
+      "BookingKpis": {
+        "properties": {
+          "month_confirmed_amount": {
+            "title": "Month Confirmed Amount",
+            "type": "integer"
+          },
+          "month_count": {
+            "title": "Month Count",
+            "type": "integer"
+          },
+          "pending_supplier": {
+            "title": "Pending Supplier",
+            "type": "integer"
+          },
+          "unpaid_confirmed": {
+            "title": "Unpaid Confirmed",
+            "type": "integer"
+          },
+          "upcoming_7d": {
+            "title": "Upcoming 7D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month_count",
+          "month_confirmed_amount",
+          "pending_supplier",
+          "unpaid_confirmed",
+          "upcoming_7d"
+        ],
+        "title": "BookingKpis",
         "type": "object"
       },
       "BookingOut": {
@@ -11856,6 +11967,29 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WalletKpis": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "credit_limit": {
+            "title": "Credit Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "balance",
+          "available",
+          "credit_limit"
+        ],
+        "title": "WalletKpis",
+        "type": "object"
+      },
       "WalletOut": {
         "properties": {
           "account_id": {
@@ -17461,6 +17595,60 @@
         "summary": "Task Done",
         "tags": [
           "crm"
+        ]
+      }
+    },
+    "/api/v1/agencies/current/dashboard": {
+      "get": {
+        "operationId": "agency_dashboard_api_v1_agencies_current_dashboard_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgencyDashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agency Dashboard",
+        "tags": [
+          "dashboard"
         ]
       }
     },
