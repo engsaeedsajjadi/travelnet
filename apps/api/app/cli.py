@@ -1,6 +1,7 @@
 """Operator CLI.
 
     python -m app.cli create-platform-admin --mobile 09120000000 [--role platform_super_admin]
+    python -m app.cli sms-test --mobile 09120000000
 
 Creates (or promotes) a user and grants a platform role. The user must enrol TOTP MFA
 (POST /api/v1/auth/mfa/setup + /enable) before any admin endpoint will accept them.
@@ -46,13 +47,29 @@ def create_platform_admin(mobile: str, role_code: str) -> str:
         return str(user.id)
 
 
+def sms_test(mobile: str) -> str:
+    """Send one test code through the configured SMS adapter; raises on provider errors."""
+    import secrets  # noqa: PLC0415
+
+    from app.core.config import get_settings  # noqa: PLC0415
+    from app.integrations.sms.base import get_sms_provider  # noqa: PLC0415
+
+    e164 = normalize_ir_mobile(mobile)
+    get_sms_provider().send_otp(e164, f"{secrets.randbelow(10**6):06d}")
+    return get_settings().sms_provider
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="travelnet")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("create-platform-admin")
     p.add_argument("--mobile", required=True)
     p.add_argument("--role", default="platform_super_admin")
+    t = sub.add_parser("sms-test")
+    t.add_argument("--mobile", required=True)
     args = parser.parse_args()
+    if args.cmd == "sms-test":
+        print(f"Sent a test code via SMS_PROVIDER={sms_test(args.mobile)}.")
     if args.cmd == "create-platform-admin":
         uid = create_platform_admin(args.mobile, args.role)
         print(f"Granted {args.role} to user {uid}. Enrol MFA before using admin endpoints.")

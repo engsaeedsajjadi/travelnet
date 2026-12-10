@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -27,6 +28,7 @@ os.environ.update(
         "LOG_JSON": "false",
         "LOG_LEVEL": "WARNING",
         "JWT_SECRET": "test-secret-0123456789abcdef0123456789abcdef",
+        "STORAGE_LOCAL_PATH": tempfile.mkdtemp(prefix="travelnet-test-storage-"),
     }
 )
 
@@ -40,7 +42,7 @@ from app.integrations.sms.base import InMemorySmsProvider, set_sms_provider  # n
 from app.main import create_app  # noqa: E402
 
 API = "/api/v1"
-SEED_TABLES = {"permissions", "roles", "role_permissions", "alembic_version"}
+SEED_TABLES = {"permissions", "roles", "role_permissions", "alembic_version", "provinces", "cities"}
 
 
 @pytest.fixture(scope="session")
@@ -90,12 +92,15 @@ class Actor:
     refresh: str
     user_id: str
     agency_id: str | None = None
+    supplier_id: str | None = None
 
     def h(self, agency: str | None = None) -> dict[str, str]:
         headers = {"Authorization": f"Bearer {self.access}"}
         aid = agency or self.agency_id
         if aid:
             headers["X-Agency-ID"] = aid
+        if self.supplier_id:
+            headers["X-Supplier-ID"] = self.supplier_id
         return headers
 
     def get(self, path: str, **kw: Any) -> Any:
@@ -179,5 +184,58 @@ def platform_admin(login: Any, owner_engine: Any) -> Any:
         r = actor.post("/auth/mfa/verify", json={"code": pyotp.TOTP(secret).now()})
         assert r.status_code == 204, r.text
         return actor
+
+    return _make
+
+
+SUPPLIER_PAYLOAD = {
+    "kind": "hotel",
+    "name_fa": "هتل نمونه",
+    "legal_name": "شرکت هتلداری نمونه",
+    "province_code": "ISF",
+    "capabilities": [
+        {"service_type": "hotel", "booking_mode": "instant"},
+        {"service_type": "tour", "booking_mode": "request"},
+    ],
+}
+
+
+@pytest.fixture
+def supplier_owner(login: Any) -> Any:
+    def _make(**overrides: Any) -> Actor:
+        actor = login()
+        body = {**SUPPLIER_PAYLOAD, "slug": f"sp-{uuid.uuid4().hex[:10]}", **overrides}
+        r = actor.post("/suppliers", json=body)
+        assert r.status_code == 201, r.text
+        actor.supplier_id = r.json()["id"]
+        return actor
+
+    return _make
+
+
+@pytest.fixture
+def live_supplier(supplier_owner: Any, platform_admin: Any) -> Any:
+    """A verified supplier with an active platform contract, plus the admin who approved it."""
+
+    def _make() -> tuple[Actor, Actor]:
+        sup = supplier_owner()
+        admin = platform_admin()
+        r = admin.post(f"/admin/suppliers/{sup.supplier_id}/verify", json={"reason": "مدارک کامل"})
+        assert r.status_code == 200, r.text
+        r = admin.post(
+            f"/admin/suppliers/{sup.supplier_id}/contracts",
+            json={
+                "reference": f"C-{uuid.uuid4().hex[:6]}",
+                "commission_bps": 800,
+                "valid_from": "2026-01-01",
+            },
+        )
+        assert r.status_code == 201, r.text
+        r = admin.post(
+            f"/admin/supplier-contracts/{r.json()['id']}/status",
+            json={"status": "active", "reason": "امضا شد"},
+        )
+        assert r.status_code == 200, r.text
+        return sup, admin
 
     return _make

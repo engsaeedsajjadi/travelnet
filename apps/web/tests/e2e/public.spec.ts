@@ -14,7 +14,7 @@ test("search validation and honest empty results", async ({ page }) => {
   await page.goto(
     "/search?service=train&origin=تهران&destination=مشهد&date=2026-12-20&passengers=2",
   );
-  await expect(page.getByText("فعلاً نتیجه‌ای برای نمایش وجود ندارد")).toBeVisible();
+  await expect(page.getByText("نتیجه‌ای پیدا نشد")).toBeVisible();
 });
 
 test("login page validates mobile number", async ({ page }) => {
@@ -31,4 +31,9 @@ test("no horizontal overflow on mobile", async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("unknown catalogue product returns not found", async ({ page }) => {
+  const res = await page.goto("/products/00000000-0000-4000-8000-000000000000");
+  expect(res?.status()).toBe(404);
 });

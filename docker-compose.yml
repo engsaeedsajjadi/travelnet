@@ -10,7 +10,27 @@ x-api-env: &api-env
   REDIS_URL: redis://redis:6379/0
   JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
   OTP_PEPPER: ${OTP_PEPPER:?set OTP_PEPPER in .env}
+  # Integrations: defaults are development adapters; set real values in .env (docs/integrations).
   SMS_PROVIDER: ${SMS_PROVIDER:-console}
+  SMS_HTTP_URL: ${SMS_HTTP_URL:-}
+  SMS_HTTP_METHOD: ${SMS_HTTP_METHOD:-POST}
+  SMS_HTTP_API_KEY: ${SMS_HTTP_API_KEY:-}
+  SMS_HTTP_AUTH_HEADER: ${SMS_HTTP_AUTH_HEADER:-Authorization}
+  SMS_HTTP_AUTH_SCHEME: ${SMS_HTTP_AUTH_SCHEME-Bearer}
+  SMS_HTTP_SENDER: ${SMS_HTTP_SENDER:-}
+  SMS_HTTP_OTP_TEMPLATE: ${SMS_HTTP_OTP_TEMPLATE:-}
+  SMS_HTTP_BODY_TEMPLATE: ${SMS_HTTP_BODY_TEMPLATE:-}
+  PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-sandbox}
+  PAYMENT_CALLBACK_BASE_URL: ${PAYMENT_CALLBACK_BASE_URL:-http://localhost:8080}
+  CREDENTIALS_KEK: ${CREDENTIALS_KEK:?set CREDENTIALS_KEK in .env}
+  ALLOW_SANDBOX_PROVIDERS: ${ALLOW_SANDBOX_PROVIDERS:-true}
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+  STORAGE_LOCAL_PATH: /data/uploads
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_BUCKET: ${S3_BUCKET:-travelnet-private}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
   LOG_JSON: "true"
   CORS_ORIGINS: '["http://localhost:8080"]'
 
@@ -53,6 +73,7 @@ services:
   api:
     image: travelnet/api:dev
     environment: *api-env
+    volumes: [uploads:/data/uploads]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -102,3 +123,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  uploads:

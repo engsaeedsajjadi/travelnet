@@ -4,7 +4,15 @@ import { isApiError } from "@travelnet/contracts";
 import { Skeleton } from "@travelnet/ui";
 import { DashboardShell, api, type NavItem } from "@travelnet/ui/app";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, LayoutDashboard, ScrollText, Users } from "lucide-react";
+import {
+  Building2,
+  Factory,
+  LayoutDashboard,
+  PackageCheck,
+  Plug,
+  ScrollText,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import type { User } from "@/lib/types";
@@ -12,6 +20,9 @@ import type { User } from "@/lib/types";
 const NAV: NavItem[] = [
   { href: "/", label: "نمای کلی سامانه", icon: LayoutDashboard },
   { href: "/agencies", label: "احراز آژانس‌ها", icon: Building2 },
+  { href: "/suppliers", label: "تأمین‌کنندگان و قراردادها", icon: Factory },
+  { href: "/catalog", label: "بررسی محصولات", icon: PackageCheck },
+  { href: "/integrations", label: "یکپارچه‌سازی‌ها", icon: Plug },
   { href: "/users", label: "مدیریت کاربران", icon: Users },
   { href: "/audit", label: "گزارش‌های ممیزی", icon: ScrollText },
 ];

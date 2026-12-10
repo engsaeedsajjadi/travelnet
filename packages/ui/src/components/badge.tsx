@@ -35,3 +35,24 @@ export const AGENCY_STATUS: Record<string, { label: string; tone: keyof typeof t
   rejected: { label: "رد شده", tone: "danger" },
   suspended: { label: "تعلیق شده", tone: "danger" },
 };
+
+export const SUPPLIER_STATUS = AGENCY_STATUS;
+
+/** Persian labels + tone for catalogue product states. */
+export const PRODUCT_STATUS: Record<string, { label: string; tone: keyof typeof tones }> = {
+  draft: { label: "پیش‌نویس", tone: "neutral" },
+  pending_review: { label: "در انتظار بررسی", tone: "warning" },
+  published: { label: "منتشر شده", tone: "success" },
+  rejected: { label: "رد شده", tone: "danger" },
+  suspended: { label: "معلق", tone: "danger" },
+  archived: { label: "بایگانی", tone: "neutral" },
+};
+
+export const SERVICE_LABELS: Record<string, string> = {
+  flight: "پرواز",
+  train: "قطار",
+  bus: "اتوبوس",
+  hotel: "هتل",
+  tour: "تور",
+  transfer: "ترانسفر",
+};

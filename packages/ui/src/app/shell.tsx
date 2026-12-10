@@ -13,6 +13,8 @@ export interface NavItem {
   href: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
+  /** Highlight only on an exact path match (for section roots such as "/supplier"). */
+  exact?: boolean;
 }
 
 /** Dashboard shell: right-hand sidebar (RTL), collapsible drawer on mobile. */
@@ -38,7 +40,8 @@ export function DashboardShell({
   const sidebar = (
     <nav aria-label="منوی اصلی" className="flex flex-col gap-1 p-3">
       {nav.map((item) => {
-        const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+        const active =
+          item.href === "/" || item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}

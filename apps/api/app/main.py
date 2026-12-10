@@ -13,7 +13,16 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.ratelimit import get_redis
 from app.modules.agencies.router import admin_agencies_router, agencies_router, branches_router
+from app.modules.catalog.router import (
+    admin_catalog_router,
+    catalog_router,
+    reference_router,
+    supplier_catalog_router,
+)
+from app.modules.documents.router import documents_router
 from app.modules.identity.router import admin_users_router, auth_router, users_router
+from app.modules.integrations.router import admin_integrations_router, integrations_router
+from app.modules.suppliers.router import admin_suppliers_router, suppliers_router
 
 
 def create_app() -> FastAPI:
@@ -36,6 +45,7 @@ def create_app() -> FastAPI:
             "Authorization",
             "Content-Type",
             "X-Agency-ID",
+            "X-Supplier-ID",
             "Idempotency-Key",
             "X-Request-ID",
         ],
@@ -51,6 +61,15 @@ def create_app() -> FastAPI:
         branches_router,
         admin_users_router,
         admin_agencies_router,
+        supplier_catalog_router,
+        suppliers_router,
+        admin_suppliers_router,
+        catalog_router,
+        admin_catalog_router,
+        reference_router,
+        integrations_router,
+        documents_router,
+        admin_integrations_router,
     ):
         api.include_router(r)
     app.include_router(api)

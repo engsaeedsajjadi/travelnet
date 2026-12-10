@@ -71,3 +71,34 @@ app.is_platform = 'on'`. Services additionally filter by agency explicitly (defe
   interfaces with capability declarations. Only `sandbox`/`console` adapters ship. They are
   labeled as such in code, API responses (`provider.is_sandbox = true`) and UI. A sandbox
   adapter can never be enabled when `APP_ENV=production` (startup check).
+
+## ADR-010 Supplier tenancy
+
+- Suppliers are a second tenant type next to agencies, with their own memberships
+  (`supplier_users`) and roles (scope `supplier`). The API sets `app.supplier_id` from a verified
+  membership (`X-Supplier-ID` only selects); RLS policies use `app_current_supplier_id()`.
+- An agency can also be a supplier (`suppliers.agency_id`, unique), registered only by the
+  agency's owner. Agency and supplier contexts stay separate so permissions never mix.
+
+## ADR-011 Catalogue model
+
+- One `travel_products` header plus one detail table per service. Detail tables carry
+  `(product_id, service_type)` with a composite FK to `travel_products(id, service_type)` and a
+  fixed CHECK, so a hotel detail can only belong to a hotel product.
+- Visibility (`public` / `b2b` / `private`) and status are enforced in RLS, not only in queries.
+- Inventory counters change only through conditional atomic UPDATEs (oversell impossible even
+  under concurrency; `held + sold <= total` CHECK as backstop) and every change appends to
+  `inventory_history`, which the runtime role cannot update or delete.
+- Prices are pricing rules in integer minor units; a quote is indicative (`is_final=false`)
+  until revalidated at booking (Phase 5).
+
+## ADR-012 Configurable integrations with development defaults
+
+- SMS uses a generic, configuration-driven HTTP adapter: most providers can be connected with
+  env values only. Payment gateways and supplier APIs need one adapter class each (their
+  protocols differ), behind the `PaymentGateway` and `TravelProvider` interfaces.
+- Development defaults (`console` SMS, `sandbox` payment, `sandbox_demo` supplier, local
+  storage, built-in credential key) are labelled in API/UI and rejected at start-up when
+  `APP_ENV=production`.
+- Supplier credentials are encrypted with AES-256-GCM under `CREDENTIALS_KEK`, with the row
+  identity as associated data, and are never returned or logged.

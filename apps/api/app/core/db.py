@@ -32,12 +32,14 @@ class DbContext:
 
     user_id: uuid.UUID | None = None
     agency_id: uuid.UUID | None = None
+    supplier_id: uuid.UUID | None = None
     is_platform: bool = False
 
 
 _SET_CONTEXT_SQL = text(
     "SELECT set_config('app.user_id', :u, true), "
     "set_config('app.agency_id', :a, true), "
+    "set_config('app.supplier_id', :s, true), "
     "set_config('app.is_platform', :p, true)"
 )
 
@@ -46,6 +48,7 @@ def _params(ctx: DbContext) -> dict[str, str]:
     return {
         "u": str(ctx.user_id) if ctx.user_id else "",
         "a": str(ctx.agency_id) if ctx.agency_id else "",
+        "s": str(ctx.supplier_id) if ctx.supplier_id else "",
         "p": "on" if ctx.is_platform else "off",
     }
 

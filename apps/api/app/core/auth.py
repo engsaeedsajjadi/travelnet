@@ -30,6 +30,7 @@ from app.modules.identity.models import (
     UserPlatformRole,
     UserSession,
 )
+from app.modules.suppliers.models import Supplier, SupplierUser
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -183,6 +184,77 @@ def require_agency(permission: str) -> Callable[..., TenantContext]:
         return tenant
 
     return dep
+
+
+@dataclass
+class SupplierContext:
+    principal: Principal
+    supplier: Supplier
+    membership: SupplierUser
+    role_code: str
+    permissions: set[str]
+
+    @property
+    def supplier_id(self) -> uuid.UUID:
+        return self.supplier.id
+
+
+def get_supplier_context(
+    principal: Principal = Depends(get_principal),
+    db: Session = Depends(get_db),
+    x_supplier_id: str | None = Header(default=None, alias="X-Supplier-ID"),
+) -> SupplierContext:
+    """Same model as agencies: header only selects; membership is verified server-side."""
+    q = (
+        select(SupplierUser, Role.code)
+        .join(Role, Role.id == SupplierUser.role_id)
+        .where(SupplierUser.user_id == principal.user_id, SupplierUser.status == "active")
+    )
+    if x_supplier_id:
+        try:
+            q = q.where(SupplierUser.supplier_id == uuid.UUID(x_supplier_id))
+        except ValueError as exc:
+            raise Forbidden("Not a member of this supplier", code="not_a_member") from exc
+    rows = db.execute(q).all()
+    if not rows:
+        raise Forbidden("Not a member of this supplier", code="not_a_member")
+    if len(rows) > 1:
+        raise Forbidden("Select a supplier with the X-Supplier-ID header", code="supplier_required")
+    membership, role_code = rows[0]
+    apply_context(db, DbContext(user_id=principal.user_id, supplier_id=membership.supplier_id))
+    supplier = db.get(Supplier, membership.supplier_id)
+    if supplier is None:
+        raise Forbidden("Not a member of this supplier", code="not_a_member")
+    if supplier.status == "suspended":
+        raise Forbidden("Supplier is suspended", code="supplier_inactive")
+    return SupplierContext(
+        principal, supplier, membership, role_code, role_permissions(db, [membership.role_id])
+    )
+
+
+def require_supplier(permission: str, *, verified: bool = False) -> Callable[..., SupplierContext]:
+    def dep(ctx: SupplierContext = Depends(get_supplier_context)) -> SupplierContext:
+        if permission not in ctx.permissions:
+            raise Forbidden("Missing permission", details={"permission": permission})
+        if verified and ctx.supplier.status != "verified":
+            raise Forbidden("Supplier must be verified first", code="supplier_not_verified")
+        return ctx
+
+    return dep
+
+
+def optional_principal(
+    request: Request,
+    creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> Principal | None:
+    """For public endpoints that show more to signed-in users. Invalid tokens are ignored."""
+    if creds is None:
+        return None
+    try:
+        return get_principal(request, creds, db)
+    except Unauthorized:
+        return None
 
 
 def require_verified_agency(permission: str) -> Callable[..., TenantContext]:

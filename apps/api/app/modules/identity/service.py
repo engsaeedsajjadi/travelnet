@@ -24,7 +24,7 @@ from app.core.security import (
     sha256_hex,
     verify_password,
 )
-from app.integrations.sms.base import get_sms_provider
+from app.integrations.sms.base import SmsDeliveryError, get_sms_provider
 from app.modules.identity.models import (
     LoginEvent,
     OtpRequest,
@@ -77,7 +77,14 @@ def request_otp(db: Session, mobile: str, purpose: str, client: ClientInfo) -> i
         )
     )
     db.flush()
-    get_sms_provider().send_otp(mobile, code)
+    try:
+        get_sms_provider().send_otp(mobile, code)
+    except SmsDeliveryError as exc:
+        raise AppError(
+            "Could not send the verification code, try again shortly",
+            code="sms_unavailable",
+            status_code=503,
+        ) from exc
     return s.otp_ttl_seconds
 
 

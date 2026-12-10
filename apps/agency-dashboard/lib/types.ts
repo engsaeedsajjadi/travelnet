@@ -18,3 +18,33 @@ export const ROLE_LABELS: Record<string, string> = {
   agency_agent: "کارشناس فروش",
   agency_accountant: "حسابدار",
 };
+
+export type Supplier = Schemas["SupplierOut"];
+export type SupplierMembership = Schemas["SupplierMembershipOut"];
+export type Capability = Schemas["CapabilityOut"];
+export type Contract = Schemas["ContractOut"];
+export type Product = Schemas["ProductOut"];
+export type InventoryRow = Schemas["InventoryOut"];
+export type PricingRule = Schemas["PricingRuleOut"];
+export type Connection = Schemas["ConnectionOut"];
+export type ProviderAdapter = Schemas["ProviderAdapterOut"];
+export type DocumentRow = Schemas["DocumentOut"];
+export type City = Schemas["CityOut"];
+export type Province = Schemas["ProvinceOut"];
+
+export const SUPPLIER_KINDS: Record<string, string> = {
+  hotel: "هتل / اقامتگاه",
+  airline: "ایرلاین",
+  airline_distributor: "توزیع‌کننده بلیت هواپیما",
+  rail: "شرکت ریلی",
+  bus: "شرکت مسافربری",
+  tour_operator: "تورگردان",
+  transfer: "ترانسفر",
+  agency: "آژانس (به‌عنوان تأمین‌کننده)",
+};
+
+export const SUPPLIER_ROLE_LABELS: Record<string, string> = {
+  supplier_owner: "مدیر تأمین‌کننده",
+  supplier_manager: "مدیر محصولات",
+  supplier_operator: "کارشناس موجودی",
+};

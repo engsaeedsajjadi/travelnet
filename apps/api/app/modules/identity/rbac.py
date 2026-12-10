@@ -21,6 +21,15 @@ class P(StrEnum):
     AGENCY_FINANCE_READ = "agency.finance.read"
     AGENCY_BOOKINGS_MANAGE = "agency.bookings.manage"
     AGENCY_CRM_MANAGE = "agency.crm.manage"
+    # supplier scope
+    SUPPLIER_READ = "supplier.read"
+    SUPPLIER_UPDATE = "supplier.update"
+    SUPPLIER_MEMBERS_MANAGE = "supplier.members.manage"
+    SUPPLIER_PRODUCTS_MANAGE = "supplier.products.manage"
+    SUPPLIER_INVENTORY_MANAGE = "supplier.inventory.manage"
+    SUPPLIER_PRICING_MANAGE = "supplier.pricing.manage"
+    SUPPLIER_CONNECTIONS_MANAGE = "supplier.connections.manage"
+    SUPPLIER_DOCUMENTS_MANAGE = "supplier.documents.manage"
     # platform scope
     ADMIN_USERS_READ = "admin.users.read"
     ADMIN_USERS_MANAGE = "admin.users.manage"
@@ -29,10 +38,23 @@ class P(StrEnum):
     ADMIN_AUDIT_READ = "admin.audit.read"
     ADMIN_ROLES_MANAGE = "admin.roles.manage"
     ADMIN_FINANCE_MANAGE = "admin.finance.manage"
+    ADMIN_SUPPLIERS_READ = "admin.suppliers.read"
+    ADMIN_SUPPLIERS_VERIFY = "admin.suppliers.verify"
+    ADMIN_CATALOG_MODERATE = "admin.catalog.moderate"
+    ADMIN_CONTRACTS_MANAGE = "admin.contracts.manage"
+    ADMIN_INTEGRATIONS_READ = "admin.integrations.read"
 
 
 PLATFORM_PERMISSIONS = {p for p in P if p.value.startswith("admin.")}
-AGENCY_PERMISSIONS = set(P) - PLATFORM_PERMISSIONS
+SUPPLIER_PERMISSIONS = {p for p in P if p.value.startswith("supplier.")}
+AGENCY_PERMISSIONS = set(P) - PLATFORM_PERMISSIONS - SUPPLIER_PERMISSIONS
+
+
+def scope_of(p: P) -> str:
+    if p in PLATFORM_PERMISSIONS:
+        return "platform"
+    return "supplier" if p in SUPPLIER_PERMISSIONS else "agency"
+
 
 _ALL_AGENCY = sorted(AGENCY_PERMISSIONS)
 
@@ -91,6 +113,10 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_AGENCIES_READ,
             P.ADMIN_AGENCIES_VERIFY,
             P.ADMIN_AUDIT_READ,
+            P.ADMIN_SUPPLIERS_READ,
+            P.ADMIN_SUPPLIERS_VERIFY,
+            P.ADMIN_CATALOG_MODERATE,
+            P.ADMIN_INTEGRATIONS_READ,
         ],
     ),
     "platform_finance": (
@@ -101,6 +127,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_AGENCIES_READ,
             P.ADMIN_FINANCE_MANAGE,
             P.ADMIN_AUDIT_READ,
+            P.ADMIN_SUPPLIERS_READ,
+            P.ADMIN_CONTRACTS_MANAGE,
         ],
     ),
     "platform_support": (
@@ -110,8 +138,38 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
         [
             P.ADMIN_USERS_READ,
             P.ADMIN_AGENCIES_READ,
+            P.ADMIN_SUPPLIERS_READ,
+        ],
+    ),
+    "supplier_owner": (
+        "supplier",
+        "مدیر تامین‌کننده",
+        "Supplier owner",
+        sorted(SUPPLIER_PERMISSIONS),
+    ),
+    "supplier_manager": (
+        "supplier",
+        "مدیر محصولات",
+        "Supplier manager",
+        [
+            P.SUPPLIER_READ,
+            P.SUPPLIER_UPDATE,
+            P.SUPPLIER_PRODUCTS_MANAGE,
+            P.SUPPLIER_INVENTORY_MANAGE,
+            P.SUPPLIER_PRICING_MANAGE,
+            P.SUPPLIER_DOCUMENTS_MANAGE,
+        ],
+    ),
+    "supplier_operator": (
+        "supplier",
+        "کارشناس موجودی",
+        "Inventory operator",
+        [
+            P.SUPPLIER_READ,
+            P.SUPPLIER_INVENTORY_MANAGE,
         ],
     ),
 }
 
 AGENCY_OWNER_ROLE = "agency_owner"
+SUPPLIER_OWNER_ROLE = "supplier_owner"

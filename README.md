@@ -25,6 +25,7 @@ National hybrid travel marketplace and travel-agency network for Iran (B2B + B2C
 ```bash
 cp .env.example .env
 # set JWT_SECRET and OTP_PEPPER: openssl rand -hex 32
+# set CREDENTIALS_KEK: openssl rand -base64 32
 docker compose up --build
 ```
 

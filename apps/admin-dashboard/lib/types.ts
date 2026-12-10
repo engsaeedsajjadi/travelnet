@@ -9,3 +9,10 @@ export interface Page<T> {
   page: number;
   page_size: number;
 }
+
+export type Supplier = Schemas["SupplierOut"];
+export type Contract = Schemas["ContractOut"];
+export type Product = Schemas["ProductOut"];
+export type DocumentRow = Schemas["DocumentOut"];
+export type Connection = Schemas["ConnectionOut"];
+export type Integrations = Schemas["IntegrationsOut"];

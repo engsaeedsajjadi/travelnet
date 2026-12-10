@@ -62,7 +62,20 @@ function forbidden(): NextResponse {
   );
 }
 
-const PASS_HEADERS = ["content-type", "x-agency-id", "idempotency-key", "user-agent"];
+const PASS_HEADERS = [
+  "content-type",
+  "x-agency-id",
+  "x-supplier-id",
+  "idempotency-key",
+  "user-agent",
+];
+const RELAY_HEADERS = [
+  "content-type",
+  "content-disposition",
+  "x-content-type-options",
+  "cache-control",
+  "x-request-id",
+];
 
 async function callApi(
   path: string,
@@ -93,10 +106,10 @@ async function callApi(
 async function relay(apiRes: Response): Promise<NextResponse> {
   const body = apiRes.status === 204 ? null : await apiRes.arrayBuffer();
   const res = new NextResponse(body, { status: apiRes.status });
-  const ct = apiRes.headers.get("content-type");
-  if (ct) res.headers.set("content-type", ct);
-  const rid = apiRes.headers.get("x-request-id");
-  if (rid) res.headers.set("x-request-id", rid);
+  for (const h of RELAY_HEADERS) {
+    const v = apiRes.headers.get(h);
+    if (v) res.headers.set(h, v);
+  }
   return res;
 }
 

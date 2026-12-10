@@ -18,3 +18,7 @@ test-results/
 backups/
 *.pem
 *.key
+
+# Local runtime artefacts
+dump.rdb
+.storage/

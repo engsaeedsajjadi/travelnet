@@ -2,7 +2,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.modules.identity.rbac import PLATFORM_PERMISSIONS, SYSTEM_ROLES, P
+from app.modules.identity.rbac import SYSTEM_ROLES, P, scope_of
 
 
 def test_db_catalog_matches_code(owner_engine: Any) -> None:
@@ -14,7 +14,7 @@ def test_db_catalog_matches_code(owner_engine: Any) -> None:
                 "JOIN permissions p ON p.id = rp.permission_id"
             )
         ).all()
-    assert perms == {p.value: ("platform" if p in PLATFORM_PERMISSIONS else "agency") for p in P}
+    assert perms == {p.value: scope_of(p) for p in P}
     db_roles: dict[str, set[str]] = {}
     for r, p in role_perms:
         db_roles.setdefault(r, set()).add(p)

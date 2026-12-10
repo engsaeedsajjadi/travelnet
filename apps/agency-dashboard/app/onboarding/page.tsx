@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, CardBody, CardHeader, ErrorState, Field, Logo } from "@travelnet/ui";
 import { api, errorMessage, setSelectedAgency } from "@travelnet/ui/app";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -88,6 +89,12 @@ export default function OnboardingPage() {
           </form>
         </CardBody>
       </Card>
+      <p className="text-fg-muted text-center text-sm">
+        هتل، ایرلاین، شرکت ریلی یا مسافربری، تورگردان یا ارائه‌دهنده ترانسفر هستید؟{" "}
+        <Link href="/supplier/register" className="text-accent underline">
+          ثبت‌نام تأمین‌کننده
+        </Link>
+      </p>
     </main>
   );
 }

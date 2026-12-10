@@ -13,7 +13,8 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     uv sync --frozen --no-dev --no-install-project
 
 FROM base AS runtime
-RUN useradd --system --uid 10001 travelnet
+RUN useradd --system --uid 10001 travelnet \
+    && mkdir -p /data/uploads && chown travelnet /data/uploads
 COPY --from=deps /app/.venv /app/.venv
 COPY apps/api/ ./
 ENV PATH="/app/.venv/bin:$PATH"

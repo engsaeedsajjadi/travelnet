@@ -38,25 +38,42 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - [x] Admin: user search/suspend/reactivate (+session revocation), platform role grant, agency verify/reject/suspend/reactivate, audit log search
 - [x] Security tests: cross-tenant reads/writes (API + raw SQL under RLS), IDOR, privilege escalation, MFA enforcement, token tampering, refresh reuse, append-only audit log, app role cannot bypass RLS
 - [x] UI: public site (home + Jalali search form, honest empty results, OTP login, account + sessions), agency panel (login, onboarding, overview, profile/legal, branches, team, audit), admin console (login + MFA enrol/step-up, overview, agency verification, users, audit)
-- [ ] Agency document upload (needs S3-compatible storage + file validation; table exists) → Phase 3 start
+- [x] Agency document upload → done in Phase 3
 - [ ] Agency subscriptions / financial accounts / credit limits → Phases 6–7
 
-## Test results (2026-12-10)
+## Phase 3 — Suppliers and catalog [x]
 
-- API: 57 passed (pytest, real PostgreSQL 16 + Redis 7)
-- Frontend unit/component: 27 passed (Vitest across 6 workspaces)
-- E2E: 12 passed (Playwright, desktop + mobile viewports, against production builds)
-- Lint/typecheck: ruff, mypy --strict, ESLint, tsc, Prettier — clean
-- Docker Compose: all services healthy; OTP login → agency registration via Nginx verified
+- [x] Reference data: 31 provinces, 36 cities, airport IATA codes only where verified (migration `d84b5b01bde3`)
+- [x] suppliers, supplier_users, supplier_capabilities, supplier_contracts, supplier_documents, provider_connections
+- [x] Supplier tenancy: `X-Supplier-ID` selects among verified memberships, `app.supplier_id` RLS context, roles supplier_owner/manager/operator, escalation guard, last-owner invariant; an agency owner can register the agency as a supplier
+- [x] Admin: supplier verify/reject/suspend/reactivate; contracts (draft → active → terminated/expired, one active per supplier)
+- [x] Provider connections: AES-256-GCM encrypted credentials bound to the row (write-only), enable only after a healthy check, circuit breaker + idempotent-only retries
+- [x] travel_products + flight/train/bus/hotel/tour/transfer detail tables (composite FK pins the detail type), visibility public/b2b/private, cancellation rules
+- [x] Publishing workflow: draft → pending_review → published/rejected → suspended/reinstated → archived; submit needs a verified supplier; publish needs an active contract; editing a live product sends it back to review; optimistic locking (version)
+- [x] Inventory with append-only history (no UPDATE/DELETE grant), oversell-proof atomic holds (tested with 12 concurrent holds on 5 units), set-total guard, optimistic locking
+- [x] Pricing rules (integer rials, channel all/b2c/b2b, unit-specific, priority) + quote endpoint (always `is_final=false`)
+- [x] Public catalogue: browse/filter (service, city, route, IATA, date, Persian-normalised text), detail, availability, quote
+- [x] Document upload for agencies and suppliers: content-sniffed PDF/PNG/JPEG, 10 MB limit, sha256, private local/S3 storage, authenticated download, admin review
+- [x] Configurable integrations (development defaults, real values via env): generic HTTP SMS adapter, sandbox payment gateway with hosted test page, supplier adapter registry with `sandbox_demo`; production start-up guards; admin integrations page with SMS and payment tests; `python -m app.cli sms-test`
+- [x] UI: supplier portal (registration, status, documents, contracts, products, capacity, pricing, API connections); admin (supplier verification + contracts + documents, product moderation, integrations); public search wired to the real catalogue + product page with quote
+- [ ] Real PSP adapter (needs PSP choice + credentials — B-01), real supplier adapters (B-03..B-06)
+- [ ] Supplier team management UI (API done), bulk inventory calendar editor → Phase 8
 
-## Next: Phase 3 — Suppliers and catalog (exact tasks)
+## Test results (2026-12-10, Phase 3)
 
-1. Object storage adapter (S3-compatible, MinIO in Compose) + validated upload endpoint for `agency_documents` (type sniffing, size limit, sha256, private bucket, signed URLs).
-2. Models + migration: suppliers, supplier_users, supplier_contracts, supplier_documents, supplier_capabilities, provider_connections (credentials encrypted with an app KEK, never returned by the API).
-3. Catalog: travel_products + flight/train/bus/hotel/tour/transfer detail tables, inventory (+ inventory_history), pricing_rules; RLS by owning supplier/agency; product visibility & moderation status.
-4. Province/city reference data (+ domestic route seed) migration.
-5. Supplier onboarding + verification (admin), product publishing APIs, inventory/price management with optimistic locking.
-6. Tests: ownership/RLS, publishing state machine, price/inventory validation.
-7. UI: supplier pages in agency dashboard, moderation in admin console.
+- API: 110 passed (pytest, real PostgreSQL 16 + Redis 7); ruff, mypy --strict, `alembic check` clean
+- Frontend unit/component: 31 passed (Vitest)
+- E2E: 16 passed (Playwright, desktop + mobile, production builds)
+- Live smoke: OTP login → supplier registration → admin MFA → verify → contract → hotel product → inventory → price → submit → publish → public search → quote (2 adults × 3,200,000 toman)
+
+## Next: Phase 4 — Marketplace (exact tasks)
+
+1. B2B marketplace listing for agencies (published `b2b` + `public` products, agency context visibility already enforced by RLS).
+2. Partnerships between agencies and suppliers (request/accept, per-partner commission/markup).
+3. RFQ: agency creates a request (service, route/city, dates, pax, budget), visible to matching suppliers.
+4. Offers and counter-offers with expiry; acceptance creates a locked price reference for Phase 5 booking.
+5. Notifications outbox (in-app) for RFQ/offer events.
+6. Tests: tenant scoping of RFQs/offers, state machine, expiry, concurrent accept.
+7. UI: agency marketplace + RFQ inbox, supplier offer inbox.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

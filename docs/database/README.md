@@ -25,6 +25,31 @@ erDiagram
   agencies ||--o{ audit_logs : "tenant trail"
 ```
 
+## ERD (Phase 3: suppliers and catalogue)
+
+```mermaid
+erDiagram
+  provinces ||--o{ cities : has
+  suppliers ||--o{ supplier_users : members
+  users ||--o{ supplier_users : ""
+  suppliers ||--o{ supplier_capabilities : offers
+  suppliers ||--o{ supplier_contracts : signs
+  suppliers ||--o{ supplier_documents : uploads
+  suppliers ||--o{ provider_connections : "API creds (encrypted)"
+  agencies |o--o| suppliers : "agency as supplier"
+  suppliers ||--o{ travel_products : owns
+  travel_products ||--o| flight_details : ""
+  travel_products ||--o| train_details : ""
+  travel_products ||--o| bus_details : ""
+  travel_products ||--o| hotel_details : ""
+  travel_products ||--o| tour_details : ""
+  travel_products ||--o| transfer_details : ""
+  travel_products ||--o{ inventory : units
+  inventory ||--o{ inventory_history : "append-only"
+  travel_products ||--o{ pricing_rules : prices
+  cities ||--o{ hotel_details : located
+```
+
 ## Data dictionary
 
 | Table                                  | Purpose                                        | Key constraints                                                 | RLS                                          |
@@ -42,7 +67,20 @@ erDiagram
 | agency_documents                       | Document metadata (file in object storage)     | size ≤ 10 MiB, kind/review checks, unique storage_key           | yes                                          |
 | audit_logs                             | Append-only audit trail                        | indexes on agency/actor/target                                  | yes (insert any; read own tenant / platform) |
 
+| provinces / cities | Reference geography; verified IATA codes only | unique city (province, name), unique iata | no (app role read-only) |
+| suppliers | Supplier tenant + legal info + status | unique slug, national_id, agency_id; rating 0..500 | yes (+ verified visible) |
+| supplier_users | Supplier membership | unique (supplier, user) | yes (+ own rows) |
+| supplier_capabilities | Services + booking mode (instant/request) | unique (supplier, service_type) | yes |
+| supplier_contracts | Commission (bps), settlement days, validity | commission 0..10000, one active per supplier (service) | yes |
+| supplier_documents | Document metadata | size ≤ 10 MiB, kind/review checks | yes |
+| provider_connections | Supplier API connection, encrypted credentials | unique (supplier, provider_code), status check | yes |
+| travel_products | Catalogue header | unique (id, service_type), status/visibility checks, version | yes (owner, platform, published by visibility) |
+| *_details (6 tables) | Service-specific attributes | composite FK (product_id, service_type) + fixed type check | via product |
+| inventory | Units per product/unit/date | unique (product, unit, date) nulls not distinct; held+sold≤total | via product |
+| inventory_history | Append-only inventory ledger | change_type check | yes; no UPDATE/DELETE grant |
+| pricing_rules | Price per pax type/unit/channel/date range | amount ≥ 0 bigint, ISO currency | via product |
+
 ## RLS helper functions
 
-`app_current_user_id()`, `app_current_agency_id()`, `app_is_platform()` read transaction-local
+`app_current_user_id()`, `app_current_agency_id()`, `app_current_supplier_id()`, `app_is_platform()` read transaction-local
 settings set by the API via `set_config(..., true)`.

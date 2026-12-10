@@ -123,6 +123,7 @@ jobs:
         run: |
           cp .env.example .env
           sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^OTP_PEPPER=.*/OTP_PEPPER=$(openssl rand -hex 32)/" .env
+          sed -i "s|^CREDENTIALS_KEK=.*|CREDENTIALS_KEK=$(openssl rand -base64 32)|" .env
           docker compose build
       - name: Boot stack and probe health
         run: |
