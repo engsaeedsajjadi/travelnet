@@ -1,0 +1,104 @@
+# TravelNet development / staging-like stack.
+#   cp .env.example .env && docker compose up --build
+# Public entry point: http://localhost:8080 (Nginx).
+name: travelnet
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgresql+psycopg://travelnet_app:${APP_DB_PASSWORD:-travelnet_app}@postgres:5432/travelnet
+  MIGRATION_DATABASE_URL: postgresql+psycopg://travelnet_owner:${OWNER_DB_PASSWORD:-travelnet_owner}@postgres:5432/travelnet
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  OTP_PEPPER: ${OTP_PEPPER:?set OTP_PEPPER in .env}
+  SMS_PROVIDER: ${SMS_PROVIDER:-console}
+  LOG_JSON: "true"
+  CORS_ORIGINS: '["http://localhost:8080"]'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: travelnet
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:-travelnet_owner}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-travelnet_app}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:-travelnet_backup}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d travelnet"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    image: travelnet/api:dev
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    environment: *api-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    image: travelnet/api:dev
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    image: travelnet/web:dev
+    build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile, args: { APP: web } }
+    environment: { API_INTERNAL_URL: "http://api:8000" }
+    depends_on: [api]
+
+  agency-dashboard:
+    image: travelnet/agency-dashboard:dev
+    build:
+      {
+        context: .,
+        dockerfile: infrastructure/docker/web.Dockerfile,
+        args: { APP: agency-dashboard },
+      }
+    environment: { API_INTERNAL_URL: "http://api:8000" }
+    depends_on: [api]
+
+  admin-dashboard:
+    image: travelnet/admin-dashboard:dev
+    build:
+      {
+        context: .,
+        dockerfile: infrastructure/docker/web.Dockerfile,
+        args: { APP: admin-dashboard },
+      }
+    environment: { API_INTERNAL_URL: "http://api:8000" }
+    depends_on: [api]
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:8080", "8081:8081", "8082:8082"]
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [web, agency-dashboard, admin-dashboard, api]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+
+volumes:
+  pgdata:
+  redisdata:

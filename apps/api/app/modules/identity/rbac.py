@@ -1,0 +1,117 @@
+"""Permission catalog and system roles.
+
+The migration that seeds these is a frozen copy; ``tests/test_rbac_catalog.py`` fails if
+code and database drift apart, which forces a new migration when the catalog changes.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class P(StrEnum):
+    # agency scope
+    AGENCY_READ = "agency.read"
+    AGENCY_UPDATE = "agency.update"
+    AGENCY_MEMBERS_READ = "agency.members.read"
+    AGENCY_MEMBERS_MANAGE = "agency.members.manage"
+    AGENCY_BRANCHES_MANAGE = "agency.branches.manage"
+    AGENCY_DOCUMENTS_MANAGE = "agency.documents.manage"
+    AGENCY_AUDIT_READ = "agency.audit.read"
+    AGENCY_FINANCE_READ = "agency.finance.read"
+    AGENCY_BOOKINGS_MANAGE = "agency.bookings.manage"
+    AGENCY_CRM_MANAGE = "agency.crm.manage"
+    # platform scope
+    ADMIN_USERS_READ = "admin.users.read"
+    ADMIN_USERS_MANAGE = "admin.users.manage"
+    ADMIN_AGENCIES_READ = "admin.agencies.read"
+    ADMIN_AGENCIES_VERIFY = "admin.agencies.verify"
+    ADMIN_AUDIT_READ = "admin.audit.read"
+    ADMIN_ROLES_MANAGE = "admin.roles.manage"
+    ADMIN_FINANCE_MANAGE = "admin.finance.manage"
+
+
+PLATFORM_PERMISSIONS = {p for p in P if p.value.startswith("admin.")}
+AGENCY_PERMISSIONS = set(P) - PLATFORM_PERMISSIONS
+
+_ALL_AGENCY = sorted(AGENCY_PERMISSIONS)
+
+# role code -> (scope, fa name, en name, permissions)
+SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
+    "agency_owner": ("agency", "مدیرعامل آژانس", "Agency owner", _ALL_AGENCY),
+    "agency_manager": (
+        "agency",
+        "مدیر",
+        "Manager",
+        [
+            P.AGENCY_READ,
+            P.AGENCY_UPDATE,
+            P.AGENCY_MEMBERS_READ,
+            P.AGENCY_MEMBERS_MANAGE,
+            P.AGENCY_BRANCHES_MANAGE,
+            P.AGENCY_DOCUMENTS_MANAGE,
+            P.AGENCY_BOOKINGS_MANAGE,
+            P.AGENCY_CRM_MANAGE,
+            P.AGENCY_FINANCE_READ,
+        ],
+    ),
+    "agency_agent": (
+        "agency",
+        "کارشناس فروش",
+        "Sales agent",
+        [
+            P.AGENCY_READ,
+            P.AGENCY_MEMBERS_READ,
+            P.AGENCY_BOOKINGS_MANAGE,
+            P.AGENCY_CRM_MANAGE,
+        ],
+    ),
+    "agency_accountant": (
+        "agency",
+        "حسابدار",
+        "Accountant",
+        [
+            P.AGENCY_READ,
+            P.AGENCY_MEMBERS_READ,
+            P.AGENCY_FINANCE_READ,
+        ],
+    ),
+    "platform_super_admin": (
+        "platform",
+        "مدیر ارشد سامانه",
+        "Platform super admin",
+        sorted(PLATFORM_PERMISSIONS),
+    ),
+    "platform_operator": (
+        "platform",
+        "اپراتور سامانه",
+        "Platform operator",
+        [
+            P.ADMIN_USERS_READ,
+            P.ADMIN_AGENCIES_READ,
+            P.ADMIN_AGENCIES_VERIFY,
+            P.ADMIN_AUDIT_READ,
+        ],
+    ),
+    "platform_finance": (
+        "platform",
+        "مالی سامانه",
+        "Platform finance",
+        [
+            P.ADMIN_AGENCIES_READ,
+            P.ADMIN_FINANCE_MANAGE,
+            P.ADMIN_AUDIT_READ,
+        ],
+    ),
+    "platform_support": (
+        "platform",
+        "پشتیبانی سامانه",
+        "Platform support",
+        [
+            P.ADMIN_USERS_READ,
+            P.ADMIN_AGENCIES_READ,
+        ],
+    ),
+}
+
+AGENCY_OWNER_ROLE = "agency_owner"

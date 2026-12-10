@@ -1,0 +1,9 @@
+packages:
+  - "apps/web"
+  - "apps/agency-dashboard"
+  - "apps/admin-dashboard"
+  - "packages/*"
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - "@tailwindcss/oxide"

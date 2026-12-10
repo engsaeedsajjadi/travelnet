@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+coverage
+pnpm-lock.yaml
+apps/api
+packages/contracts/src/schema.d.ts
+playwright-report

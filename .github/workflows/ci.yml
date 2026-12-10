@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.13", enable-cache: true }
+      - name: Create database roles
+        env: { PGPASSWORD: postgres }
+        run: |
+          psql -h localhost -U postgres -f ../../scripts/dev-db-roles.sql
+          psql -h localhost -U postgres -c "CREATE DATABASE travelnet_test OWNER travelnet_owner"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - name: Tests (incl. tenant isolation, RLS and security tests)
+        run: uv run pytest --cov=app --cov-report=term-missing:skip-covered
+      - name: Migration round-trip (upgrade -> downgrade -> upgrade)
+        run: |
+          URL=postgresql+psycopg://travelnet_owner:travelnet_owner@localhost:5432/travelnet_test
+          uv run alembic -x url=$URL downgrade base
+          uv run alembic -x url=$URL upgrade head
+      - name: OpenAPI contract is up to date
+        run: |
+          uv run python -m app.export_openapi > /tmp/openapi.json
+          diff -u ../../packages/contracts/openapi.json /tmp/openapi.json
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm -r lint
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm -r build
+      - name: E2E (Playwright)
+        run: |
+          pnpm --filter @travelnet/web exec playwright install --with-deps chromium
+          (pnpm --filter @travelnet/web start &) && (pnpm --filter @travelnet/agency-dashboard start &) && (pnpm --filter @travelnet/admin-dashboard start &)
+          npx wait-on http://localhost:3000 http://localhost:3001 http://localhost:3002
+          pnpm -r --filter './apps/*' test:e2e
+
+  docker:
+    runs-on: ubuntu-24.04
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^OTP_PEPPER=.*/OTP_PEPPER=$(openssl rand -hex 32)/" .env
+          docker compose build
+      - name: Boot stack and probe health
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do curl -fs http://localhost:8080/login >/dev/null && break; sleep 3; done
+          docker compose exec -T api python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/readyz').read())"
+          docker compose down -v

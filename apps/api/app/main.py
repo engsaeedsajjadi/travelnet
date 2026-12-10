@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from sqlalchemy import text
+from starlette.responses import JSONResponse, Response
+
+from app.core.config import get_settings
+from app.core.db import get_engine
+from app.core.errors import install_error_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import RequestContextMiddleware
+from app.core.ratelimit import get_redis
+from app.modules.agencies.router import admin_agencies_router, agencies_router, branches_router
+from app.modules.identity.router import admin_users_router, auth_router, users_router
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_level, settings.log_json)
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        openapi_url=f"{settings.api_prefix}/openapi.json",
+        docs_url="/docs" if settings.app_env != "production" else None,
+        redoc_url=None,
+    )
+    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Agency-ID",
+            "Idempotency-Key",
+            "X-Request-ID",
+        ],
+        expose_headers=["X-Request-ID"],
+    )
+    install_error_handlers(app)
+
+    api = APIRouter(prefix=settings.api_prefix)
+    for r in (
+        auth_router,
+        users_router,
+        agencies_router,
+        branches_router,
+        admin_users_router,
+        admin_agencies_router,
+    ):
+        api.include_router(r)
+    app.include_router(api)
+
+    @app.get("/healthz", tags=["system"], include_in_schema=False)
+    def liveness() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/readyz", tags=["system"], include_in_schema=False)
+    def readiness() -> JSONResponse:
+        checks: dict[str, str] = {}
+        try:
+            with get_engine().connect() as c:
+                c.execute(text("SELECT 1"))
+            checks["database"] = "ok"
+        except Exception:
+            checks["database"] = "error"
+        try:
+            get_redis().ping()
+            checks["redis"] = "ok"
+        except Exception:
+            checks["redis"] = "error"
+        ok = all(v == "ok" for v in checks.values())
+        return JSONResponse(
+            {"status": "ok" if ok else "degraded", "checks": checks}, status_code=200 if ok else 503
+        )
+
+    if settings.metrics_enabled:
+
+        @app.get("/metrics", include_in_schema=False)
+        def metrics() -> Response:
+            return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+    return app
+
+
+app = create_app()
