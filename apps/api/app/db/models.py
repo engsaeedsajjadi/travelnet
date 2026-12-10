@@ -24,6 +24,14 @@ from app.modules.identity.models import (
     UserPlatformRole,
     UserSession,
 )
+from app.modules.marketplace.models import (
+    Notification,
+    OfferRevision,
+    Partnership,
+    PriceLock,
+    Rfq,
+    RfqOffer,
+)
 from app.modules.reference.models import City, Province
 from app.modules.suppliers.models import (
     ProviderConnection,
@@ -48,11 +56,17 @@ __all__ = [
     "Inventory",
     "InventoryHistory",
     "LoginEvent",
+    "Notification",
+    "OfferRevision",
     "OtpRequest",
+    "Partnership",
     "Permission",
+    "PriceLock",
     "PricingRule",
     "ProviderConnection",
     "Province",
+    "Rfq",
+    "RfqOffer",
     "Role",
     "RolePermission",
     "Supplier",

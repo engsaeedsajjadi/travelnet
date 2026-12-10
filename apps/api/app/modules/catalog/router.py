@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import uuid
 from datetime import date
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from sqlalchemy import func, select, union
+from sqlalchemy import Select, func, select, union
 from sqlalchemy.orm import Session
 
 from app.core.auth import Principal, SupplierContext, require_platform, require_supplier
@@ -52,7 +53,7 @@ reference_router = APIRouter(prefix="/reference", tags=["reference"])
 SERVICE_PATTERN = "^(flight|train|bus|hotel|tour|transfer)$"
 
 
-def _page(db: Session, stmt: object, pg: PageParams) -> Page[ProductOut]:
+def page_products(db: Session, stmt: object, pg: PageParams) -> Page[ProductOut]:
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()  # type: ignore[attr-defined]
     rows = db.execute(
         stmt.order_by(TravelProduct.created_at.desc())  # type: ignore[attr-defined]
@@ -65,6 +66,54 @@ def _page(db: Session, stmt: object, pg: PageParams) -> Page[ProductOut]:
         page=pg.page,
         page_size=pg.page_size,
     )
+
+
+def filter_products(
+    stmt: Select[Any],
+    *,
+    service_type: str | None,
+    q: str | None,
+    city_id: uuid.UUID | None,
+    origin_city_id: uuid.UUID | None,
+    destination_city_id: uuid.UUID | None,
+    origin_iata: str | None,
+    destination_iata: str | None,
+    on: date | None,
+) -> Select[Any]:
+    """Search filters shared by the public catalogue and the agency marketplace."""
+    if service_type:
+        stmt = stmt.where(TravelProduct.service_type == service_type)
+    if q:
+        stmt = stmt.where(TravelProduct.search_text.contains(normalize_fa(q)))
+    if on:
+        stmt = stmt.where(TravelProduct.valid_from <= on).where(
+            (TravelProduct.valid_to.is_(None)) | (TravelProduct.valid_to >= on)
+        )
+    if city_id:
+        ids = union(
+            select(HotelDetails.product_id).where(HotelDetails.city_id == city_id),
+            select(TransferDetails.product_id).where(TransferDetails.city_id == city_id),
+            select(TourDetails.product_id).where(TourDetails.destination_city_id == city_id),
+        )
+        stmt = stmt.where(TravelProduct.id.in_(ids))
+    if origin_city_id or destination_city_id:
+        sub = []
+        for model in (TrainDetails, BusDetails):
+            s = select(model.product_id)
+            if origin_city_id:
+                s = s.where(model.origin_city_id == origin_city_id)
+            if destination_city_id:
+                s = s.where(model.destination_city_id == destination_city_id)
+            sub.append(s)
+        stmt = stmt.where(TravelProduct.id.in_(sub[0].union(sub[1])))
+    if origin_iata or destination_iata:
+        f = select(FlightDetails.product_id)
+        if origin_iata:
+            f = f.where(FlightDetails.origin_iata == origin_iata)
+        if destination_iata:
+            f = f.where(FlightDetails.destination_iata == destination_iata)
+        stmt = stmt.where(TravelProduct.id.in_(f))
+    return stmt
 
 
 # ---------------------------------------------------------------- supplier: products
@@ -83,7 +132,7 @@ def list_my_products(
         stmt = stmt.where(TravelProduct.status == product_status)
     if service_type:
         stmt = stmt.where(TravelProduct.service_type == service_type)
-    return _page(db, stmt, pg)
+    return page_products(db, stmt, pg)
 
 
 @supplier_catalog_router.post(
@@ -257,39 +306,18 @@ def browse_products(
     stmt = select(TravelProduct).where(
         TravelProduct.status == "published", TravelProduct.visibility == "public"
     )
-    if service_type:
-        stmt = stmt.where(TravelProduct.service_type == service_type)
-    if q:
-        stmt = stmt.where(TravelProduct.search_text.contains(normalize_fa(q)))
-    if on:
-        stmt = stmt.where(TravelProduct.valid_from <= on).where(
-            (TravelProduct.valid_to.is_(None)) | (TravelProduct.valid_to >= on)
-        )
-    if city_id:
-        ids = union(
-            select(HotelDetails.product_id).where(HotelDetails.city_id == city_id),
-            select(TransferDetails.product_id).where(TransferDetails.city_id == city_id),
-            select(TourDetails.product_id).where(TourDetails.destination_city_id == city_id),
-        )
-        stmt = stmt.where(TravelProduct.id.in_(ids))
-    if origin_city_id or destination_city_id:
-        sub = []
-        for model in (TrainDetails, BusDetails):
-            s = select(model.product_id)
-            if origin_city_id:
-                s = s.where(model.origin_city_id == origin_city_id)
-            if destination_city_id:
-                s = s.where(model.destination_city_id == destination_city_id)
-            sub.append(s)
-        stmt = stmt.where(TravelProduct.id.in_(sub[0].union(sub[1])))
-    if origin_iata or destination_iata:
-        f = select(FlightDetails.product_id)
-        if origin_iata:
-            f = f.where(FlightDetails.origin_iata == origin_iata)
-        if destination_iata:
-            f = f.where(FlightDetails.destination_iata == destination_iata)
-        stmt = stmt.where(TravelProduct.id.in_(f))
-    return _page(db, stmt, pg)
+    stmt = filter_products(
+        stmt,
+        service_type=service_type,
+        q=q,
+        city_id=city_id,
+        origin_city_id=origin_city_id,
+        destination_city_id=destination_city_id,
+        origin_iata=origin_iata,
+        destination_iata=destination_iata,
+        on=on,
+    )
+    return page_products(db, stmt, pg)
 
 
 def _visible_product(db: Session, product_id: uuid.UUID) -> TravelProduct:
@@ -368,7 +396,7 @@ def admin_list_products(
         stmt = stmt.where(TravelProduct.supplier_id == supplier_id)
     if service_type:
         stmt = stmt.where(TravelProduct.service_type == service_type)
-    return _page(db, stmt, pg)
+    return page_products(db, stmt, pg)
 
 
 @admin_catalog_router.post("/products/{product_id}/{action}", response_model=ProductOut)
