@@ -71,6 +71,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     needs: [web]
     services:
       postgres:
@@ -107,7 +108,10 @@ jobs:
         run: |
           pnpm --filter @travelnet/web exec playwright install --with-deps chromium
           (pnpm --filter @travelnet/web start &) ; (pnpm --filter @travelnet/agency-dashboard start &) ; (pnpm --filter @travelnet/admin-dashboard start &)
-          npx --yes wait-on http://localhost:8000/readyz http://localhost:3000 http://localhost:3001 http://localhost:3002
+          for url in http://127.0.0.1:8000/readyz http://127.0.0.1:3000/login http://127.0.0.1:3001/login http://127.0.0.1:3002/login; do
+            for i in $(seq 1 60); do curl -fs -o /dev/null "$url" && break; sleep 2; done
+            curl -fs -o /dev/null "$url" || { echo "not ready: $url"; cat /tmp/api.log; exit 1; }
+          done
           pnpm -r --filter './apps/*' test:e2e
 
   docker:
