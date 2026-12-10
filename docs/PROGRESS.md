@@ -189,7 +189,7 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - [x] Load test (`tests/load/loadtest.py`): catalog N+1 removed (search 90.6 → 215.7 rps, p95 804 → 400 ms on the dev VM); concurrent booking of the last 5 units: 3 confirmed + 57 rejected, no oversell
 - [x] Indexes: migration `j0q1ix000009` (pg_trgm search index, partial index for public recent products); migration round trip and `alembic check` clean
 - [x] Backup / restore drill with `scripts/verify-restore.sh` (revision, row counts of 60 tables, ledger balance, forced RLS): RESTORE VERIFIED
-- [x] Defects fixed: PSP callback was routed to the web app by nginx; root-owned e-invoice volume in the API image
+- [x] Defects fixed: PSP callback was routed to the web app by nginx; root-owned e-invoice volume in the API image; scheduler inherited the API HTTP healthcheck
 - [x] Staging / production templates: `infrastructure/deploy/docker-compose.prod.yml`, `production.env.example`, TLS nginx template; Sentry (optional, no PII); CI boots the staging overlay with TLS
 - [x] Release docs: `docs/deployment`, `docs/security`, `docs/testing`, `docs/FINAL_REPORT.md`
 - [ ] Supplier team management UI and bulk inventory calendar editor → backlog (see FINAL_REPORT)

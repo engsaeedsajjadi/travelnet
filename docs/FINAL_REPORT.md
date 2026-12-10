@@ -104,7 +104,10 @@ operation except the documented public ones refuses anonymous callers (tested fo
   concurrent bookings for 3 remaining units → 3 confirmed, 57 refused, no oversell.
 - Backup/restore drill: encrypted backup restored and verified (60 tables identical, ledger
   balanced, RLS forced).
-- CI on GitHub Actions: api, web, e2e and docker jobs green for every phase commit.
+- CI on GitHub Actions: api, web, e2e and docker jobs green (release commit `bd53788`),
+  including a staging boot with TLS, the scheduler and the payment callback route.
+- Defects found and fixed in this phase: catalogue N+1 queries; PSP callback routed to the
+  web app by nginx; root-owned e-invoice volume; scheduler inheriting the API healthcheck.
 
 ## 6. Security test results
 
