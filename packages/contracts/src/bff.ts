@@ -74,12 +74,20 @@ async function callApi(
     if (v) headers.set(h, v);
   }
   if (init.access) headers.set("authorization", `Bearer ${init.access}`);
-  return fetch(`${API_URL}${path}`, {
-    method: init.method,
-    headers,
-    body: init.body,
-    cache: "no-store",
-  });
+  try {
+    return await fetch(`${API_URL}${path}`, {
+      method: init.method,
+      headers,
+      body: init.body,
+      cache: "no-store",
+    });
+  } catch {
+    // API unreachable: answer with the standard error envelope instead of crashing the route.
+    return new Response(
+      JSON.stringify({ error: { code: "upstream_unavailable", message: "Service unavailable" } }),
+      { status: 502, headers: { "content-type": "application/json" } },
+    );
+  }
 }
 
 async function relay(apiRes: Response): Promise<NextResponse> {

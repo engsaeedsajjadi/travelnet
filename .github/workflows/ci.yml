@@ -68,16 +68,51 @@ jobs:
       - run: pnpm -r typecheck
       - run: pnpm -r test
       - run: pnpm -r build
-      - name: E2E (Playwright)
+
+  e2e:
+    runs-on: ubuntu-24.04
+    needs: [web]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+      OTP_PEPPER: ci-only-pepper-0123456789abcdef0123456789abcdef
+      SMS_PROVIDER: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.13", enable-cache: true }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Database + API
+        env: { PGPASSWORD: postgres }
+        run: |
+          psql -h localhost -U postgres -f scripts/dev-db-roles.sql
+          psql -h localhost -U postgres -c "CREATE DATABASE travelnet OWNER travelnet_owner"
+          cd apps/api && uv sync --frozen && uv run alembic upgrade head
+          nohup uv run uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './apps/*' build
+      - name: Playwright
         run: |
           pnpm --filter @travelnet/web exec playwright install --with-deps chromium
-          (pnpm --filter @travelnet/web start &) && (pnpm --filter @travelnet/agency-dashboard start &) && (pnpm --filter @travelnet/admin-dashboard start &)
-          npx wait-on http://localhost:3000 http://localhost:3001 http://localhost:3002
+          (pnpm --filter @travelnet/web start &) ; (pnpm --filter @travelnet/agency-dashboard start &) ; (pnpm --filter @travelnet/admin-dashboard start &)
+          npx --yes wait-on http://localhost:8000/readyz http://localhost:3000 http://localhost:3001 http://localhost:3002
           pnpm -r --filter './apps/*' test:e2e
 
   docker:
     runs-on: ubuntu-24.04
-    needs: [api, web]
+    needs: [api, web, e2e]
     steps:
       - uses: actions/checkout@v4
       - name: Build images

@@ -141,7 +141,11 @@
             "title": "Website"
           }
         },
-        "required": ["name_fa", "slug", "legal_name"],
+        "required": [
+          "name_fa",
+          "slug",
+          "legal_name"
+        ],
         "title": "AgencyCreateIn",
         "type": "object"
       },
@@ -154,7 +158,9 @@
             "type": "string"
           }
         },
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "title": "AgencyDecisionIn",
         "type": "object"
       },
@@ -668,7 +674,10 @@
             "title": "Province Code"
           }
         },
-        "required": ["code", "name"],
+        "required": [
+          "code",
+          "name"
+        ],
         "title": "BranchIn",
         "type": "object"
       },
@@ -852,7 +861,9 @@
             "type": "string"
           }
         },
-        "required": ["role_code"],
+        "required": [
+          "role_code"
+        ],
         "title": "GrantRoleIn",
         "type": "object"
       },
@@ -944,7 +955,9 @@
             "title": "Branch Id"
           },
           "mobile": {
-            "examples": ["09121234567"],
+            "examples": [
+              "09121234567"
+            ],
             "title": "Mobile",
             "type": "string"
           },
@@ -966,7 +979,10 @@
             "title": "Title"
           }
         },
-        "required": ["mobile", "role_code"],
+        "required": [
+          "mobile",
+          "role_code"
+        ],
         "title": "MemberAddIn",
         "type": "object"
       },
@@ -1077,7 +1093,11 @@
           "status": {
             "anyOf": [
               {
-                "enum": ["active", "suspended", "removed"],
+                "enum": [
+                  "active",
+                  "suspended",
+                  "removed"
+                ],
                 "type": "string"
               },
               {
@@ -1147,14 +1167,19 @@
             "type": "string"
           }
         },
-        "required": ["secret", "otpauth_uri"],
+        "required": [
+          "secret",
+          "otpauth_uri"
+        ],
         "title": "MfaSetupOut",
         "type": "object"
       },
       "OtpRequestIn": {
         "properties": {
           "mobile": {
-            "examples": ["09121234567"],
+            "examples": [
+              "09121234567"
+            ],
             "title": "Mobile",
             "type": "string"
           },
@@ -1165,7 +1190,9 @@
             "type": "string"
           }
         },
-        "required": ["mobile"],
+        "required": [
+          "mobile"
+        ],
         "title": "OtpRequestIn",
         "type": "object"
       },
@@ -1180,7 +1207,10 @@
             "type": "boolean"
           }
         },
-        "required": ["expires_in", "sms_provider_is_sandbox"],
+        "required": [
+          "expires_in",
+          "sms_provider_is_sandbox"
+        ],
         "title": "OtpRequestOut",
         "type": "object"
       },
@@ -1204,12 +1234,17 @@
             "title": "Full Name"
           },
           "mobile": {
-            "examples": ["09121234567"],
+            "examples": [
+              "09121234567"
+            ],
             "title": "Mobile",
             "type": "string"
           }
         },
-        "required": ["mobile", "code"],
+        "required": [
+          "mobile",
+          "code"
+        ],
         "title": "OtpVerifyIn",
         "type": "object"
       },
@@ -1235,7 +1270,12 @@
             "type": "integer"
           }
         },
-        "required": ["items", "total", "page", "page_size"],
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
         "title": "Page[AgencyOut]",
         "type": "object"
       },
@@ -1261,7 +1301,12 @@
             "type": "integer"
           }
         },
-        "required": ["items", "total", "page", "page_size"],
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
         "title": "Page[AuditLogOut]",
         "type": "object"
       },
@@ -1287,14 +1332,21 @@
             "type": "integer"
           }
         },
-        "required": ["items", "total", "page", "page_size"],
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
         "title": "Page[UserOut]",
         "type": "object"
       },
       "PasswordLoginIn": {
         "properties": {
           "mobile": {
-            "examples": ["09121234567"],
+            "examples": [
+              "09121234567"
+            ],
             "title": "Mobile",
             "type": "string"
           },
@@ -1305,7 +1357,10 @@
             "type": "string"
           }
         },
-        "required": ["mobile", "password"],
+        "required": [
+          "mobile",
+          "password"
+        ],
         "title": "PasswordLoginIn",
         "type": "object"
       },
@@ -1330,7 +1385,9 @@
             "type": "string"
           }
         },
-        "required": ["new_password"],
+        "required": [
+          "new_password"
+        ],
         "title": "PasswordSetIn",
         "type": "object"
       },
@@ -1343,7 +1400,9 @@
             "type": "string"
           }
         },
-        "required": ["reason"],
+        "required": [
+          "reason"
+        ],
         "title": "ReasonIn",
         "type": "object"
       },
@@ -1356,7 +1415,9 @@
             "type": "string"
           }
         },
-        "required": ["refresh_token"],
+        "required": [
+          "refresh_token"
+        ],
         "title": "RefreshIn",
         "type": "object"
       },
@@ -1486,7 +1547,13 @@
             "type": "string"
           }
         },
-        "required": ["access_token", "refresh_token", "expires_in", "session_id", "mfa_verified"],
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in",
+          "session_id",
+          "mfa_verified"
+        ],
         "title": "TokenPair",
         "type": "object"
       },
@@ -1498,7 +1565,9 @@
             "type": "string"
           }
         },
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "title": "TotpIn",
         "type": "object"
       },
@@ -1622,7 +1691,10 @@
           "preferred_locale": {
             "anyOf": [
               {
-                "enum": ["fa", "en"],
+                "enum": [
+                  "fa",
+                  "en"
+                ],
                 "type": "string"
               },
               {
@@ -1667,7 +1739,11 @@
             "type": "string"
           }
         },
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError",
         "type": "object"
       }
@@ -1776,7 +1852,9 @@
           }
         ],
         "summary": "Admin List Agencies",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/agencies/{agency_id}": {
@@ -1822,7 +1900,9 @@
           }
         ],
         "summary": "Admin Get Agency",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/agencies/{agency_id}/{action}": {
@@ -1887,7 +1967,9 @@
           }
         ],
         "summary": "Admin Agency Decision",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/audit-logs": {
@@ -1998,7 +2080,9 @@
           }
         ],
         "summary": "Admin Audit Logs",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/users": {
@@ -2092,7 +2176,9 @@
           }
         ],
         "summary": "Admin List Users",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/users/{user_id}": {
@@ -2138,7 +2224,9 @@
           }
         ],
         "summary": "Admin Get User",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/users/{user_id}/platform-roles": {
@@ -2187,7 +2275,9 @@
           }
         ],
         "summary": "Admin Grant Role",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/users/{user_id}/reactivate": {
@@ -2243,7 +2333,9 @@
           }
         ],
         "summary": "Admin Reactivate",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/admin/users/{user_id}/suspend": {
@@ -2299,7 +2391,9 @@
           }
         ],
         "summary": "Admin Suspend",
-        "tags": ["admin"]
+        "tags": [
+          "admin"
+        ]
       }
     },
     "/api/v1/agencies": {
@@ -2343,7 +2437,9 @@
           }
         ],
         "summary": "Register Agency",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/current": {
@@ -2395,7 +2491,9 @@
           }
         ],
         "summary": "Current Agency",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       },
       "patch": {
         "operationId": "update_current_agency_api_v1_agencies_current_patch",
@@ -2455,7 +2553,9 @@
           }
         ],
         "summary": "Update Current Agency",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/current/audit-logs": {
@@ -2531,7 +2631,9 @@
           }
         ],
         "summary": "Agency Audit Logs",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/current/members": {
@@ -2587,7 +2689,9 @@
           }
         ],
         "summary": "List Members",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       },
       "post": {
         "operationId": "add_member_api_v1_agencies_current_members_post",
@@ -2647,7 +2751,9 @@
           }
         ],
         "summary": "Add Member",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/current/members/{member_id}": {
@@ -2719,7 +2825,9 @@
           }
         ],
         "summary": "Update Member",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/current/resubmit": {
@@ -2771,7 +2879,9 @@
           }
         ],
         "summary": "Resubmit For Verification",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/agencies/mine": {
@@ -2799,7 +2909,9 @@
           }
         ],
         "summary": "My Agencies",
-        "tags": ["agencies"]
+        "tags": [
+          "agencies"
+        ]
       }
     },
     "/api/v1/auth/logout": {
@@ -2816,7 +2928,9 @@
           }
         ],
         "summary": "Logout",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/mfa/enable": {
@@ -2853,7 +2967,9 @@
           }
         ],
         "summary": "Mfa Enable",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/mfa/setup": {
@@ -2877,7 +2993,9 @@
           }
         ],
         "summary": "Mfa Setup",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/mfa/verify": {
@@ -2914,7 +3032,9 @@
           }
         ],
         "summary": "Mfa Verify",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/otp/request": {
@@ -2953,7 +3073,9 @@
           }
         },
         "summary": "Otp Request",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/otp/verify": {
@@ -2992,7 +3114,9 @@
           }
         },
         "summary": "Otp Verify",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/password/login": {
@@ -3031,7 +3155,9 @@
           }
         },
         "summary": "Password Login",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/refresh": {
@@ -3070,7 +3196,9 @@
           }
         },
         "summary": "Refresh",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/sessions": {
@@ -3098,7 +3226,9 @@
           }
         ],
         "summary": "List Sessions",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/auth/sessions/{session_id}": {
@@ -3137,7 +3267,9 @@
           }
         ],
         "summary": "Revoke Session",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/v1/branches": {
@@ -3193,7 +3325,9 @@
           }
         ],
         "summary": "List Branches",
-        "tags": ["branches"]
+        "tags": [
+          "branches"
+        ]
       },
       "post": {
         "operationId": "create_branch_api_v1_branches_post",
@@ -3253,7 +3387,9 @@
           }
         ],
         "summary": "Create Branch",
-        "tags": ["branches"]
+        "tags": [
+          "branches"
+        ]
       }
     },
     "/api/v1/branches/{branch_id}": {
@@ -3315,7 +3451,9 @@
           }
         ],
         "summary": "Get Branch",
-        "tags": ["branches"]
+        "tags": [
+          "branches"
+        ]
       },
       "patch": {
         "operationId": "update_branch_api_v1_branches__branch_id__patch",
@@ -3385,7 +3523,9 @@
           }
         ],
         "summary": "Update Branch",
-        "tags": ["branches"]
+        "tags": [
+          "branches"
+        ]
       }
     },
     "/api/v1/users/me": {
@@ -3409,7 +3549,9 @@
           }
         ],
         "summary": "Me",
-        "tags": ["users"]
+        "tags": [
+          "users"
+        ]
       },
       "patch": {
         "operationId": "update_me_api_v1_users_me_patch",
@@ -3451,7 +3593,9 @@
           }
         ],
         "summary": "Update Me",
-        "tags": ["users"]
+        "tags": [
+          "users"
+        ]
       }
     },
     "/api/v1/users/me/login-history": {
@@ -3479,7 +3623,9 @@
           }
         ],
         "summary": "Login History",
-        "tags": ["users"]
+        "tags": [
+          "users"
+        ]
       }
     },
     "/api/v1/users/me/password": {
@@ -3516,7 +3662,9 @@
           }
         ],
         "summary": "Set Password",
-        "tags": ["users"]
+        "tags": [
+          "users"
+        ]
       }
     }
   }
