@@ -167,11 +167,15 @@ jobs:
           R="--resolve www.travelnet.test:443:127.0.0.1 --resolve agency.travelnet.test:443:127.0.0.1"
           for i in $(seq 1 40); do curl -kfs $R https://www.travelnet.test/login >/dev/null && ok=1 && break; sleep 3; done
           [ "${ok:-}" = 1 ] || { $C logs nginx web api; exit 1; }
-          curl -kfsI $R https://www.travelnet.test/ | grep -i strict-transport-security
-          curl -kfs $R https://agency.travelnet.test/login >/dev/null
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ -H 'Host: www.travelnet.test')" = 301
+          fail() { echo "::error::$1"; $C ps; $C logs --tail 80 nginx agency-dashboard api; exit 1; }
+          curl -ksI $R https://www.travelnet.test/ | grep -qi strict-transport-security || fail "HSTS header missing"
+          code=0; for i in $(seq 1 20); do code=$(curl -ks -o /dev/null -w '%{http_code}' $R https://agency.travelnet.test/login); [ "$code" = 200 ] && break; sleep 3; done
+          [ "$code" = 200 ] || fail "agency login returned $code"
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ -H 'Host: www.travelnet.test')
+          [ "$code" = 301 ] || fail "http -> https redirect returned $code"
           # the PSP return URL reaches the API (unknown token -> API's own 404 JSON)
-          curl -ks $R https://www.travelnet.test/api/v1/payments/callback?token=x | grep -q payment_not_found
+          body=$(curl -ks $R "https://www.travelnet.test/api/v1/payments/callback?token=x")
+          echo "$body" | grep -q payment_not_found || fail "payment callback not routed to the API: $body"
           $C exec -T scheduler python -m app.cli scheduler --once
           $C exec -T scheduler sh -c 'touch /data/einvoices/.write-test'
           $C down -v
