@@ -89,6 +89,8 @@ services:
     env_file: [{ path: .env, required: false }]
     environment: *api-env
     command: ["python", "-m", "app.cli", "scheduler"]
+    # the image's HEALTHCHECK probes the HTTP API, which this service does not run
+    healthcheck: { disable: true }
     volumes: [uploads:/data/uploads, einvoices:/data/einvoices]
     depends_on:
       migrate: { condition: service_completed_successfully }

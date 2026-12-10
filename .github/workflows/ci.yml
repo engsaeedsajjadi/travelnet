@@ -174,7 +174,8 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ -H 'Host: www.travelnet.test')
           [ "$code" = 301 ] || fail "http -> https redirect returned $code"
           # the PSP return URL reaches the API (unknown token -> API's own 404 JSON)
-          body=$(curl -ks $R "https://www.travelnet.test/api/v1/payments/callback?token=x")
+          # (the API may still be starting its workers: retry while nginx answers 502)
+          for i in $(seq 1 30); do body=$(curl -ks $R "https://www.travelnet.test/api/v1/payments/callback?token=x"); echo "$body" | grep -q payment_not_found && break; sleep 2; done
           echo "$body" | grep -q payment_not_found || fail "payment callback not routed to the API: $body"
           $C exec -T scheduler python -m app.cli scheduler --once
           $C exec -T scheduler sh -c 'touch /data/einvoices/.write-test'
