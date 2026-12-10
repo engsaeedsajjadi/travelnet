@@ -124,6 +124,24 @@ def load_details(db: Session, p: TravelProduct) -> dict[str, Any] | None:
     }
 
 
+def preload(db: Session, products: list[TravelProduct]) -> list[Any]:
+    """Load the suppliers and service details of a page of products in one query per table,
+    so ``product_out`` finds them in the session instead of querying per row (N+1). The
+    session's identity map holds objects weakly: keep the returned list alive while
+    serialising."""
+    keep: list[Any] = []
+    by_type: dict[str, list[Any]] = {}
+    for p in products:
+        by_type.setdefault(p.service_type, []).append(p.id)
+    for service_type, ids in by_type.items():
+        model = DETAIL_MODELS[service_type]
+        keep += db.execute(select(model).where(model.product_id.in_(ids))).scalars().all()
+    supplier_ids = {p.supplier_id for p in products}
+    if supplier_ids:
+        keep += db.execute(select(Supplier).where(Supplier.id.in_(supplier_ids))).scalars().all()
+    return keep
+
+
 def product_out(db: Session, p: TravelProduct) -> ProductOut:
     s = db.get(Supplier, p.supplier_id)
     brief = SupplierBrief(

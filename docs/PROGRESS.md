@@ -183,13 +183,16 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - API: 192 passed (16 new: PSP adapter request/verify/refund/amount tampering/toman conversion/form POST start, top-up through the PSP with a form-POST callback, failed verify, admin gateway test, production https guard, notification delivery SMS + e-mail, retry/failed/skipped, kind filter, outbox RLS, VAT + ledger + e-invoice export once, scheduler lock); ruff, mypy, `alembic check` clean; migration round trip OK
 - Frontend: unit tests, lint, typecheck, prettier clean
 
-## Next: Phase 10 — Quality and release (exact tasks)
+## Phase 10 — Quality and release [x]
 
-1. Security review (OWASP ASVS checklist, dependency audit, secrets scan, rate limits, headers).
-2. Load test of search, booking and payment callback; database index review.
-3. Backup / restore drill and runbooks (deploy, rollback, incident, key rotation).
-4. Production deployment templates (TLS, domains, S3, Sentry, monitoring alerts).
-5. Backlog from earlier phases: supplier team management UI, bulk inventory calendar editor.
-6. Release checklist and v1.0 tag.
+- [x] Security review: anonymous call to every OpenAPI operation (`tests/test_security.py`), forged token + foreign tenant header, error responses leak nothing; CSP on the three Next apps; Python and npm dependency audits in CI (no known vulnerabilities); secrets scan of tracked files and history (dev/test placeholders only)
+- [x] Load test (`tests/load/loadtest.py`): catalog N+1 removed (search 90.6 → 215.7 rps, p95 804 → 400 ms on the dev VM); concurrent booking of the last 5 units: 3 confirmed + 57 rejected, no oversell
+- [x] Indexes: migration `j0q1ix000009` (pg_trgm search index, partial index for public recent products); migration round trip and `alembic check` clean
+- [x] Backup / restore drill with `scripts/verify-restore.sh` (revision, row counts of 60 tables, ledger balance, forced RLS): RESTORE VERIFIED
+- [x] Defects fixed: PSP callback was routed to the web app by nginx; root-owned e-invoice volume in the API image
+- [x] Staging / production templates: `infrastructure/deploy/docker-compose.prod.yml`, `production.env.example`, TLS nginx template; Sentry (optional, no PII); CI boots the staging overlay with TLS
+- [x] Release docs: `docs/deployment`, `docs/security`, `docs/testing`, `docs/FINAL_REPORT.md`
+- [ ] Supplier team management UI and bulk inventory calendar editor → backlog (see FINAL_REPORT)
+- [ ] `v1.0.0` git tag → after the owner approves the release
 
-Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.
+Full results: [FINAL_REPORT.md](FINAL_REPORT.md).

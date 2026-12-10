@@ -14,7 +14,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 
 FROM base AS runtime
 RUN useradd --system --uid 10001 travelnet \
-    && mkdir -p /data/uploads && chown travelnet /data/uploads
+    && mkdir -p /data/uploads /data/einvoices && chown travelnet /data/uploads /data/einvoices
 COPY --from=deps /app/.venv /app/.venv
 COPY apps/api/ ./
 ENV PATH="/app/.venv/bin:$PATH"

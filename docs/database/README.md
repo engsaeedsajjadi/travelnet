@@ -171,3 +171,8 @@ erDiagram
 
 `app_current_user_id()`, `app_current_agency_id()`, `app_current_supplier_id()`, `app_is_platform()` read transaction-local
 settings set by the API via `set_config(..., true)`.
+
+## Indexes for search (Phase 10, migration `j0q1ix000009`)
+
+- `pg_trgm` extension; `ix_travel_products_search_trgm` (GIN, `gin_trgm_ops` on `search_text`) for `ILIKE` search.
+- `ix_travel_products_public_recent` on `created_at`, partial `WHERE status = 'published' AND visibility = 'public'`, for the public catalogue's default order.

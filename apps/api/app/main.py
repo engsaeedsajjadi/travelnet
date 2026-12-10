@@ -52,13 +52,32 @@ from app.modules.subscriptions.router import (
 from app.modules.suppliers.router import admin_suppliers_router, suppliers_router
 from app.modules.support.router import admin_support_router, support_router
 
+APP_VERSION = "1.0.0"
+
+
+def _init_error_reporting(dsn: str | None, environment: str, traces: float) -> None:
+    """Sentry-compatible error reporting when SENTRY_DSN is set. No personal data is sent
+    (no request bodies, cookies, headers with credentials or user IPs)."""
+    if not dsn:
+        return
+    import sentry_sdk  # noqa: PLC0415
+
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=environment,
+        release=f"travelnet-api@{APP_VERSION}",
+        send_default_pii=False,
+        traces_sample_rate=traces,
+    )
+
 
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    _init_error_reporting(settings.sentry_dsn, settings.app_env, settings.sentry_traces_sample_rate)
     app = FastAPI(
         title=settings.app_name,
-        version="0.1.0",
+        version=APP_VERSION,
         openapi_url=f"{settings.api_prefix}/openapi.json",
         docs_url="/docs" if settings.app_env != "production" else None,
         redoc_url=None,

@@ -55,13 +55,18 @@ SERVICE_PATTERN = "^(flight|train|bus|hotel|tour|transfer)$"
 
 def page_products(db: Session, stmt: object, pg: PageParams) -> Page[ProductOut]:
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()  # type: ignore[attr-defined]
-    rows = db.execute(
-        stmt.order_by(TravelProduct.created_at.desc())  # type: ignore[attr-defined]
-        .offset(pg.offset)
-        .limit(pg.page_size)
-    ).scalars()
+    rows = list(
+        db.execute(
+            stmt.order_by(TravelProduct.created_at.desc())  # type: ignore[attr-defined]
+            .offset(pg.offset)
+            .limit(pg.page_size)
+        ).scalars()
+    )
+    loaded = service.preload(db, rows)
+    items = [service.product_out(db, p) for p in rows]
+    del loaded
     return Page(
-        items=[service.product_out(db, p) for p in rows],
+        items=items,
         total=total,
         page=pg.page,
         page_size=pg.page_size,

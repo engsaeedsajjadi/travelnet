@@ -201,6 +201,8 @@ class Settings(BaseSettings):
         "http://localhost:3002",
     ]
     sentry_dsn: str | None = None
+    # Share of requests traced in Sentry (0 = errors only; e.g. 0.1 in production).
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     metrics_enabled: bool = True
 
     @field_validator(

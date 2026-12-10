@@ -50,6 +50,11 @@ jobs:
           URL=postgresql+psycopg://travelnet_owner:travelnet_owner@localhost:5432/travelnet_test
           uv run alembic -x url=$URL downgrade base
           uv run alembic -x url=$URL upgrade head
+          uv run alembic -x url=$URL check
+      - name: Dependency audit (known vulnerabilities)
+        run: |
+          uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/req.txt
+          uvx pip-audit -r /tmp/req.txt --disable-pip --no-deps
       - name: OpenAPI contract is up to date
         run: |
           uv run python -m app.export_openapi > /tmp/openapi.json
@@ -64,6 +69,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - run: pnpm audit --prod --audit-level high
       - run: pnpm -r lint
       - run: pnpm -r typecheck
       - run: pnpm -r test
@@ -138,3 +144,34 @@ jobs:
           done
           [ "${ok:-}" = 1 ] || { docker compose logs api; exit 1; }
           docker compose down -v
+      - name: Staging overlay (TLS, scheduler, payment callback route) boots
+        run: |
+          mkdir -p /tmp/certs
+          for d in www.travelnet.test agency.travelnet.test admin.travelnet.test; do
+            mkdir -p /tmp/certs/$d
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$d" \
+              -keyout /tmp/certs/$d/privkey.pem -out /tmp/certs/$d/fullchain.pem 2>/dev/null
+          done
+          cp .env /tmp/staging.env
+          cat >> /tmp/staging.env <<ENV
+          APP_ENV=staging
+          WEB_DOMAIN=www.travelnet.test
+          AGENCY_DOMAIN=agency.travelnet.test
+          ADMIN_DOMAIN=admin.travelnet.test
+          TLS_CERT_DIR=/tmp/certs
+          ENV
+          sed -i 's/^ *//' /tmp/staging.env
+          export TRAVELNET_ENV_FILE=/tmp/staging.env
+          C="docker compose --env-file /tmp/staging.env -f docker-compose.yml -f infrastructure/deploy/docker-compose.prod.yml"
+          $C up -d
+          R="--resolve www.travelnet.test:443:127.0.0.1 --resolve agency.travelnet.test:443:127.0.0.1"
+          for i in $(seq 1 40); do curl -kfs $R https://www.travelnet.test/login >/dev/null && ok=1 && break; sleep 3; done
+          [ "${ok:-}" = 1 ] || { $C logs nginx web api; exit 1; }
+          curl -kfsI $R https://www.travelnet.test/ | grep -i strict-transport-security
+          curl -kfs $R https://agency.travelnet.test/login >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/ -H 'Host: www.travelnet.test')" = 301
+          # the PSP return URL reaches the API (unknown token -> API's own 404 JSON)
+          curl -ks $R https://www.travelnet.test/api/v1/payments/callback?token=x | grep -q payment_not_found
+          $C exec -T scheduler python -m app.cli scheduler --once
+          $C exec -T scheduler sh -c 'touch /data/einvoices/.write-test'
+          $C down -v

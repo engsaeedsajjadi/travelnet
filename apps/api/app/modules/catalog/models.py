@@ -49,6 +49,19 @@ class TravelProduct(UUIDPk, Timestamps, Base):
         CheckConstraint("valid_to IS NULL OR valid_to >= valid_from", name="validity_order"),
         Index("ix_travel_products_catalog", "status", "visibility", "service_type"),
         Index("ix_travel_products_supplier", "supplier_id", "status"),
+        # Public catalogue newest-first (Phase 10 query review).
+        Index(
+            "ix_travel_products_public_recent",
+            "created_at",
+            postgresql_where=text("status = 'published' AND visibility = 'public'"),
+        ),
+        # Substring search on normalised Persian text (LIKE '%q%') via pg_trgm.
+        Index(
+            "ix_travel_products_search_trgm",
+            "search_text",
+            postgresql_using="gin",
+            postgresql_ops={"search_text": "gin_trgm_ops"},
+        ),
     )
 
     supplier_id: Mapped[uuid.UUID] = mapped_column(

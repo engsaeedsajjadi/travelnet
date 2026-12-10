@@ -1,0 +1,69 @@
+# Staging / production overlay. Use with the base file:
+#   export TRAVELNET_ENV_FILE=/etc/travelnet/travelnet.env
+#   docker compose --env-file "$TRAVELNET_ENV_FILE" \
+#     -f docker-compose.yml -f infrastructure/deploy/docker-compose.prod.yml up -d
+# All real values (domains, secrets, PSP / SMS / SMTP, S3, tax) come from the env file, built
+# from infrastructure/deploy/production.env.example. Startup refuses development defaults when
+# APP_ENV=production (sandbox payment, console SMS, local storage, dev keys).
+x-prod-env: &prod-env
+  APP_ENV: ${APP_ENV:?staging or production}
+  CORS_ORIGINS: '["https://${WEB_DOMAIN}","https://${AGENCY_DOMAIN}","https://${ADMIN_DOMAIN}"]'
+  PAYMENT_CALLBACK_BASE_URL: https://${WEB_DOMAIN}
+  WEB_APP_URL: https://${WEB_DOMAIN}
+  AGENCY_APP_URL: https://${AGENCY_DOMAIN}
+  ALLOW_SANDBOX_PROVIDERS: ${ALLOW_SANDBOX_PROVIDERS:-false}
+  LOG_JSON: "true"
+
+services:
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  migrate:
+    env_file: !override [{ path: "${TRAVELNET_ENV_FILE:-/etc/travelnet/travelnet.env}" }]
+    environment: *prod-env
+  api:
+    # Every setting reaches the containers from the same file given to --env-file.
+    env_file: !override [{ path: "${TRAVELNET_ENV_FILE:-/etc/travelnet/travelnet.env}" }]
+    environment: *prod-env
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--workers",
+        "${API_WORKERS:-4}",
+        "--proxy-headers",
+        "--forwarded-allow-ips",
+        "*",
+      ]
+    restart: unless-stopped
+  scheduler:
+    env_file: !override [{ path: "${TRAVELNET_ENV_FILE:-/etc/travelnet/travelnet.env}" }]
+    environment: *prod-env
+    restart: unless-stopped
+  web:
+    environment: { API_INTERNAL_URL: "http://api:8000", APP_PUBLIC_ORIGIN: "https://${WEB_DOMAIN}" }
+    restart: unless-stopped
+  agency-dashboard:
+    environment:
+      { API_INTERNAL_URL: "http://api:8000", APP_PUBLIC_ORIGIN: "https://${AGENCY_DOMAIN}" }
+    restart: unless-stopped
+  admin-dashboard:
+    environment:
+      { API_INTERNAL_URL: "http://api:8000", APP_PUBLIC_ORIGIN: "https://${ADMIN_DOMAIN}" }
+    restart: unless-stopped
+  nginx:
+    ports: !override ["80:80", "443:443"]
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN:?}
+      AGENCY_DOMAIN: ${AGENCY_DOMAIN:?}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?}
+    volumes: !override
+      - ./infrastructure/nginx/templates:/etc/nginx/templates:ro
+      - ${TLS_CERT_DIR:?directory with <domain>/fullchain.pem and privkey.pem}:/etc/nginx/certs:ro
+      - ${ACME_WEBROOT:-./.acme}:/var/www/acme:ro
+    restart: unless-stopped
