@@ -28,6 +28,7 @@ from app.modules.agencies.schemas import (
 from app.modules.identity.models import Role, User
 from app.modules.identity.rbac import AGENCY_OWNER_ROLE
 from app.modules.identity.service import ClientInfo
+from app.modules.subscriptions import service as subscriptions
 
 # Allowed verification transitions (platform-operated).
 AGENCY_TRANSITIONS: dict[str, set[str]] = {
@@ -151,6 +152,12 @@ def update_agency(
 def create_branch(
     db: Session, t: TenantContext, body: BranchIn, client: ClientInfo
 ) -> AgencyBranch:
+    subscriptions.check_limit(
+        db,
+        "branches",
+        lambda: subscriptions.count_agency_branches(db, t.agency_id),
+        agency_id=t.agency_id,
+    )
     branch = AgencyBranch(agency_id=t.agency_id, **body.model_dump())
     db.add(branch)
     try:
@@ -262,6 +269,12 @@ def add_member(db: Session, t: TenantContext, body: MemberAddIn, client: ClientI
     ).scalar_one_or_none()
     if existing is not None and existing.status != "removed":
         raise Conflict("User is already a member", code="already_member")
+    subscriptions.check_limit(
+        db,
+        "members",
+        lambda: subscriptions.count_agency_members(db, t.agency_id),
+        agency_id=t.agency_id,
+    )
     if existing is not None:
         existing.status, existing.role_id, existing.branch_id = "active", role.id, body.branch_id
         member = existing

@@ -22,6 +22,7 @@ PLATFORM_ACCOUNTS: dict[str, tuple[str, str, str, bool]] = {
     "unearned": ("liability", "credit", "وجوه دریافتی رزروهای قطعی‌نشده", False),
     "commission_revenue": ("revenue", "credit", "درآمد کمیسیون تراول‌نت", True),
     "refunds_payable": ("liability", "credit", "بازپرداخت‌های در انتظار", False),
+    "subscription_revenue": ("revenue", "credit", "درآمد اشتراک", True),
 }
 
 

@@ -52,6 +52,7 @@ from app.modules.identity.service import ClientInfo
 from app.modules.marketplace.models import PriceLock
 from app.modules.marketplace.schemas import PartyBrief
 from app.modules.marketplace.service import notify
+from app.modules.subscriptions import service as subscriptions
 from app.modules.suppliers.models import Supplier
 
 TEHRAN = ZoneInfo("Asia/Tehran")
@@ -365,6 +366,14 @@ def create_booking(  # noqa: PLR0912, PLR0915
     if existing is not None:
         return _replay(existing, digest), False
 
+    if owner.agency is not None:
+        aid = owner.agency.id
+        subscriptions.check_limit(
+            db,
+            "monthly_bookings",
+            lambda: subscriptions.count_agency_monthly_bookings(db, aid),
+            agency_id=aid,
+        )
     contact_name = body.contact_name or owner.user.full_name
     if not contact_name:
         raise _validation("contact_name is required", "contact_name")

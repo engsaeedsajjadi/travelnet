@@ -131,13 +131,30 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - Frontend unit: 45 passed; lint, typecheck, prettier clean
 - Live smoke (dev DB): agency tops up through the sandbox gateway page → returns with a verified banner → pays a booking from the wallet → supplier sees its net share → admin sees balanced books
 
-## Next: Phase 7 — Subscriptions, CRM, support (exact tasks)
+## Phase 7 — Subscriptions, CRM, support, disputes [x]
 
-1. Subscription plans (agency/supplier), lifecycle (trial → active → past_due → cancelled), plan limits enforced server-side; billing through the ledger and the configured gateway.
-2. Subscription invoices (numbering, Jalali dates); tax fields wait for the accountant's answer (B-07).
-3. CRM for agencies: customers, contacts, notes, assignments; tenant-owned with RLS; links to bookings.
-4. Support tickets (agency/supplier/customer ↔ platform), messages, attachments, SLA status.
-5. Disputes on bookings with evidence files and a platform decision; financial outcome posted as ledger entries.
-6. Tests: ownership policies, plan limits, ticket isolation, dispute → ledger consistency.
+- [x] Migration `h8d0sp000007`: subscription_plans, subscriptions, subscription_invoices (+ number sequence), crm_customers/contacts/activities, support_tickets/messages, disputes, dispute_evidence; FORCE RLS on all; append-only messages and evidence; payments gain `supplier_id` + `subscription_invoice_id`; new permissions and grants
+- [x] Plans defined by platform staff (no prices in code); trial / free / paid lifecycle, renewal invoices, grace, expiry, cancel at period end, plan change without proration (ADR-017)
+- [x] Invoices paid from the agency wallet or the gateway (agency and supplier); double callbacks and second payments are safe; `python -m app.cli run-subscriptions` cron
+- [x] Plan limits enforced server-side (members, branches, Jalali-month bookings, supplier members/products); `SUBSCRIPTION_ENFORCEMENT` switch (default off)
+- [x] Agency CRM: customers (person/company), contacts, notes/calls/meetings/tasks, assignee, tags, encrypted national ID with audited reveal, bookings by mobile
+- [x] Support tickets for agencies, suppliers and customers with attachments, SLA state, internal notes, staff queue
+- [x] Disputes: buyer opens, supplier responds, evidence files, platform review and decision; refund posted to the ledger and charged to the supplier by default
+- [x] UI: agency `/subscription`, `/crm`, `/crm/[id]`, `/support`, `/disputes` and "ثبت اعتراض" on booking detail; supplier `/supplier/subscription`, `/supplier/support`, `/supplier/disputes`; admin `/plans`, `/support`, `/disputes`
+- [ ] Tax on invoices / سامانه مودیان → accountant (B-07)
+- [ ] Notifications over SMS / e-mail → Phase 9 (in-app only today)
+
+## Test results (2026-12-10, Phase 7)
+
+- API: 175 passed (22 new: plans admin and visibility, wallet + gateway payment, renewal/grace/expiry, trial once, free plan, cancel, second payment to wallet, limits + enforcement, supplier gateway-only, CLI, CRM encryption/audit/tasks/isolation, tickets internal notes/SLA/attachments/isolation, disputes B2B and B2C refunds through the ledger, reject/withdraw, raw RLS); ruff, mypy, `alembic check` clean; migration round trip OK
+- Frontend unit: 30 passed; lint, typecheck, prettier clean
+- Live smoke (dev DB, data labelled «داده آزمون»): agency on a trial plan, CRM customer with task and audited ID reveal, ticket conversation with staff, dispute answered by the supplier and decided by admin with a partial refund to the agency wallet; supplier pays its subscription through the sandbox gateway
+
+## Next: Phase 8 — Frontends (exact tasks)
+
+1. Public B2C web app: search, product pages, booking and payment for signed-in customers, "my bookings", tickets and disputes for customers.
+2. Agency dashboard home with real KPIs (bookings, revenue, wallet, open tasks/tickets).
+3. Accessibility and responsive pass on all dashboards (mobile nav, focus, contrast), Persian copy review.
+4. E2E tests (Playwright) for the main agency, supplier and admin flows of Phases 5–7.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

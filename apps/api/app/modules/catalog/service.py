@@ -41,6 +41,7 @@ from app.modules.catalog.schemas import (
     SupplierBrief,
 )
 from app.modules.identity.service import ClientInfo
+from app.modules.subscriptions import service as subscriptions
 from app.modules.suppliers.models import Supplier, SupplierContract
 from app.modules.suppliers.service import capability_for
 
@@ -173,6 +174,12 @@ def create_product(
     db: Session, ctx: SupplierContext, body: ProductCreateIn, client: ClientInfo
 ) -> TravelProduct:
     service_type = body.details.service_type
+    subscriptions.check_limit(
+        db,
+        "products",
+        lambda: subscriptions.count_supplier_products(db, ctx.supplier_id),
+        supplier_id=ctx.supplier_id,
+    )
     cap = capability_for(db, ctx.supplier_id, service_type)
     if cap is None:
         raise Forbidden(f"Supplier has no '{service_type}' capability", code="capability_missing")

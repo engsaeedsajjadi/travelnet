@@ -115,6 +115,57 @@ export const LEDGER_KIND: Record<string, string> = {
   gateway_refund: "بازپرداخت درگاه",
   psp_settlement: "تسویه درگاه",
   supplier_payout: "واریز به تأمین‌کننده",
+  subscription_payment: "پرداخت اشتراک",
+  dispute_refund: "بازگشت وجه (رأی اعتراض)",
+};
+
+export const SUBSCRIPTION_STATUS: Record<string, { label: string; tone: Tone }> = {
+  trialing: { label: "دوره آزمایشی", tone: "info" },
+  incomplete: { label: "در انتظار پرداخت", tone: "warning" },
+  active: { label: "فعال", tone: "success" },
+  past_due: { label: "سررسید گذشته", tone: "warning" },
+  cancelled: { label: "لغو شده", tone: "neutral" },
+  expired: { label: "منقضی", tone: "danger" },
+};
+
+export const INVOICE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "پرداخت‌نشده", tone: "warning" },
+  paid: { label: "پرداخت شده", tone: "success" },
+  void: { label: "باطل", tone: "neutral" },
+};
+
+export const PLAN_STATUS: Record<string, { label: string; tone: Tone }> = {
+  draft: { label: "پیش‌نویس", tone: "neutral" },
+  active: { label: "فعال", tone: "success" },
+  archived: { label: "بایگانی", tone: "neutral" },
+};
+
+export const TICKET_STATUS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "باز", tone: "info" },
+  awaiting_requester: { label: "در انتظار پاسخ شما", tone: "warning" },
+  resolved: { label: "حل شده", tone: "success" },
+  closed: { label: "بسته", tone: "neutral" },
+};
+
+export const TICKET_PRIORITY: Record<string, { label: string; tone: Tone }> = {
+  low: { label: "کم", tone: "neutral" },
+  normal: { label: "عادی", tone: "info" },
+  high: { label: "زیاد", tone: "warning" },
+  urgent: { label: "فوری", tone: "danger" },
+};
+
+export const DISPUTE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "باز", tone: "info" },
+  under_review: { label: "در حال بررسی", tone: "warning" },
+  resolved: { label: "بازپرداخت شد", tone: "success" },
+  rejected: { label: "رد شد", tone: "danger" },
+  withdrawn: { label: "پس گرفته شد", tone: "neutral" },
+};
+
+export const CUSTOMER_STATUS: Record<string, { label: string; tone: Tone }> = {
+  lead: { label: "سرنخ", tone: "info" },
+  active: { label: "فعال", tone: "success" },
+  inactive: { label: "غیرفعال", tone: "neutral" },
 };
 
 export const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {

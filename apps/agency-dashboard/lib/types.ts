@@ -73,3 +73,16 @@ export type PayResult = Schemas["PayOut"];
 export type StatementLine = Schemas["StatementLineOut"];
 export type SupplierPosition = Schemas["SupplierPositionOut"];
 export type Payout = Schemas["PayoutOut"];
+
+export type Plan = Schemas["PlanOut"];
+export type SubscriptionSummary = Schemas["SubscriptionSummaryOut"];
+export type Invoice = Schemas["InvoiceOut"];
+export type InvoicePay = Schemas["InvoicePayOut"];
+export type Customer = Schemas["CustomerOut"];
+export type CustomerDetail = Schemas["CustomerDetailOut"];
+export type CrmActivity = Schemas["ActivityOut"];
+export type CrmTask = Schemas["TaskOut"];
+export type Ticket = Schemas["TicketOut"];
+export type TicketDetail = Schemas["TicketDetailOut"];
+export type Dispute = Schemas["DisputeOut"];
+export type DisputeDetail = Schemas["DisputeDetailOut"];

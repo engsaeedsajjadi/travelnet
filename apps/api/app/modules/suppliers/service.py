@@ -28,6 +28,7 @@ from app.modules.agencies.models import AgencyUser
 from app.modules.identity.models import Role, User
 from app.modules.identity.rbac import AGENCY_OWNER_ROLE, SUPPLIER_OWNER_ROLE
 from app.modules.identity.service import ClientInfo
+from app.modules.subscriptions import service as subscriptions
 from app.modules.suppliers.models import (
     ProviderConnection,
     Supplier,
@@ -295,6 +296,12 @@ def add_member(
     ).scalar_one_or_none()
     if existing is not None and existing.status != "removed":
         raise Conflict("User is already a member", code="already_member")
+    subscriptions.check_limit(
+        db,
+        "members",
+        lambda: subscriptions.count_supplier_members(db, ctx.supplier_id),
+        supplier_id=ctx.supplier_id,
+    )
     if existing is not None:
         existing.status, existing.role_id = "active", role.id
         member = existing

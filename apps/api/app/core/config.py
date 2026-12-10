@@ -78,6 +78,22 @@ class Settings(BaseSettings):
     agency_app_url: str = "http://localhost:3001"
     web_app_url: str = "http://localhost:3000"
 
+    # ---- Subscriptions (Phase 7) ----------------------------------------------------------
+    # off: plan limits apply only to tenants that have a subscription. on: a tenant without
+    # a live subscription cannot add members/branches/products or create bookings. Turn on
+    # once plans are published.
+    subscription_enforcement: bool = False
+    # Days an unpaid renewal keeps the tenant entitled (past_due) before it expires.
+    subscription_grace_days: int = Field(default=7, ge=0, le=60)
+
+    # ---- Support SLA (hours): first response / resolution, per priority ------------------
+    support_sla_hours: dict[str, tuple[int, int]] = {
+        "urgent": (1, 8),
+        "high": (4, 24),
+        "normal": (8, 72),
+        "low": (24, 120),
+    }
+
     # ---- Travel providers -----------------------------------------------------------------
     # Per-supplier connections live in the provider_connections table; credentials are
     # encrypted with this key (32 random bytes, base64). `openssl rand -base64 32`

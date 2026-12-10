@@ -93,6 +93,26 @@ erDiagram
   supplier_payouts ||--|| journal_entries : ""
 ```
 
+## ERD (Phase 7: subscriptions, CRM, support, disputes)
+
+```mermaid
+erDiagram
+  subscription_plans ||--o{ subscriptions : "plan"
+  agencies ||--o{ subscriptions : "tenant"
+  suppliers ||--o{ subscriptions : "tenant"
+  subscriptions ||--o{ subscription_invoices : bills
+  subscription_invoices ||--o{ payments : "gateway pays"
+  subscription_invoices |o--o| journal_entries : "posted as"
+  agencies ||--o{ crm_customers : owns
+  crm_customers ||--o{ crm_contacts : has
+  crm_customers ||--o{ crm_activities : logs
+  support_tickets ||--o{ support_messages : has
+  bookings |o--o{ support_tickets : about
+  bookings ||--o{ disputes : disputed
+  disputes ||--o{ dispute_evidence : has
+  disputes |o--o| journal_entries : "refund posted as"
+```
+
 ## Data dictionary
 
 | Table                                  | Purpose                                        | Key constraints                                                 | RLS                                          |
@@ -135,7 +155,13 @@ erDiagram
 | ledger_accounts | Platform, agency wallet and supplier payable accounts; credit_limit | unique code, owner/kind/side checks | yes (owner tenant, platform); only credit_limit updatable |
 | journal_entries | One balanced posting | unique reference, unique source_key (exactly-once), kind check | yes (platform; parties via own lines); no UPDATE/DELETE grant |
 | journal_lines | Debit or credit on one account | exactly one side > 0; deferred triggers: entry balanced, account ≥ floor | same; no UPDATE/DELETE grant |
-| payments | Gateway payment attempt (top-up or booking) | amount > 0, unique (gateway, gateway_ref), unique (created_by, idempotency_key) | yes (payer agency/user, platform); no DELETE grant |
+| payments | Gateway payment attempt (top-up, booking or subscription invoice) | amount > 0, unique (gateway, gateway_ref), unique (created_by, idempotency_key), purpose/target check | yes (payer agency/supplier/user, platform); no DELETE grant |
+| subscription_plans | Admin-defined plan (audience, price, period, trial, limits JSON) | unique code; period in (1,3,6,12); trial 0–90; status check | yes (read: any signed-in; write: platform) |
+| subscriptions | One tenant's subscription | exactly one of agency/supplier; partial unique live per tenant; status check | yes (own tenant, platform) |
+| subscription_invoices | Invoice per subscription period | unique number (sequence), unique (subscription, period_start), total = amount + tax | yes (own tenant, platform) |
+| crm_customers / crm_contacts / crm_activities | Agency CRM | unique (agency, mobile) partial; national ID encrypted + last4; due/done only on tasks | yes (own agency) |
+| support_tickets / support_messages | Tickets from agency, supplier or customer | requester check; status/priority checks; messages append-only | yes (requester, platform; internal notes platform-only in app) |
+| disputes / dispute_evidence | Booking disputes and evidence | one active dispute per booking (partial unique); decision consistent with status; evidence append-only | yes (buyer, supplier of the booking, platform) |
 | refunds | Refund to wallet or via gateway | unique (booking, reason_key), method/status checks | yes (parties, platform); no DELETE grant |
 | supplier_payouts | Record of a real bank transfer to a supplier | unique bank_reference, amount > 0 | yes (supplier, platform); no UPDATE/DELETE grant |
 

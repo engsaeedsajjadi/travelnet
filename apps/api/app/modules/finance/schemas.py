@@ -36,6 +36,7 @@ class PaymentOut(BaseModel):
     reference: str
     purpose: str
     booking_id: uuid.UUID | None
+    subscription_invoice_id: uuid.UUID | None = None
     amount: int
     currency: str
     gateway: str

@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { BookingDetail, BookingLoading } from "@/components/booking-view";
+import { OpenDispute } from "@/components/open-dispute";
 import { paymentResult } from "@/lib/finance";
 import type { Booking, CancellationQuote, Page, Payment, PayResult } from "@/lib/types";
 
@@ -115,6 +116,8 @@ export default function AgencyBookingPage() {
   const b = booking.data;
   const cancellable = b.status === "pending_supplier" || b.status === "confirmed";
   const payable = cancellable && b.payment_status === "unpaid" && b.total_amount > 0;
+  const disputable =
+    (b.status === "confirmed" || b.status === "cancelled") && b.paid_amount > b.refunded_amount;
 
   return (
     <>
@@ -126,64 +129,67 @@ export default function AgencyBookingPage() {
         scope="agency"
         documentBase={base}
         actions={
-          cancellable ? (
-            <div className="flex flex-col gap-4">
-              {payable ? (
-                <PayActions
-                  booking={b}
-                  onPaid={(x) => {
-                    qc.setQueryData(key, x);
-                    void qc.invalidateQueries({ queryKey: ["finance"] });
-                  }}
-                />
-              ) : null}
-              {quote ? (
-                <div className="border-warning/40 bg-warning/10 flex flex-col gap-3 rounded-md border p-4 text-sm">
-                  <p>
-                    جریمه لغو بر اساس قوانین فعلی:{" "}
-                    <strong>
-                      {formatMoney({ amount: quote.penalty, currency: quote.currency })}
-                    </strong>{" "}
-                    — مبلغ قابل استرداد:{" "}
-                    <strong>
-                      {formatMoney({ amount: quote.refund_due, currency: quote.currency })}
-                    </strong>
-                    . این برآورد است و تسویه نهایی در بخش مالی انجام می‌شود.
-                  </p>
-                  <Field
-                    label="علت لغو (اختیاری)"
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
+          <div className="flex flex-col gap-4">
+            {cancellable ? (
+              <div className="flex flex-col gap-4">
+                {payable ? (
+                  <PayActions
+                    booking={b}
+                    onPaid={(x) => {
+                      qc.setQueryData(key, x);
+                      void qc.invalidateQueries({ queryKey: ["finance"] });
+                    }}
                   />
-                  <div className="flex gap-2">
+                ) : null}
+                {quote ? (
+                  <div className="border-warning/40 bg-warning/10 flex flex-col gap-3 rounded-md border p-4 text-sm">
+                    <p>
+                      جریمه لغو بر اساس قوانین فعلی:{" "}
+                      <strong>
+                        {formatMoney({ amount: quote.penalty, currency: quote.currency })}
+                      </strong>{" "}
+                      — مبلغ قابل استرداد:{" "}
+                      <strong>
+                        {formatMoney({ amount: quote.refund_due, currency: quote.currency })}
+                      </strong>
+                      . این برآورد است و تسویه نهایی در بخش مالی انجام می‌شود.
+                    </p>
+                    <Field
+                      label="علت لغو (اختیاری)"
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        variant="danger"
+                        loading={cancel.isPending}
+                        onClick={() => cancel.mutate(b.version)}
+                      >
+                        تأیید لغو رزرو
+                      </Button>
+                      <Button variant="ghost" onClick={() => setQuote(null)}>
+                        انصراف
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
                     <Button
-                      variant="danger"
-                      loading={cancel.isPending}
-                      onClick={() => cancel.mutate(b.version)}
+                      variant="outline"
+                      loading={getQuote.isPending}
+                      onClick={() => getQuote.mutate()}
                     >
-                      تأیید لغو رزرو
-                    </Button>
-                    <Button variant="ghost" onClick={() => setQuote(null)}>
-                      انصراف
+                      لغو رزرو…
                     </Button>
                   </div>
-                </div>
-              ) : (
-                <div>
-                  <Button
-                    variant="outline"
-                    loading={getQuote.isPending}
-                    onClick={() => getQuote.mutate()}
-                  >
-                    لغو رزرو…
-                  </Button>
-                </div>
-              )}
-              {getQuote.error || cancel.error ? (
-                <ErrorState message={errorMessage(getQuote.error ?? cancel.error)} />
-              ) : null}
-            </div>
-          ) : null
+                )}
+                {getQuote.error || cancel.error ? (
+                  <ErrorState message={errorMessage(getQuote.error ?? cancel.error)} />
+                ) : null}
+              </div>
+            ) : null}
+            {disputable ? <OpenDispute booking={b} /> : null}
+          </div>
         }
       />
     </>

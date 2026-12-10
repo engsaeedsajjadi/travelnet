@@ -383,6 +383,8 @@ def start_payment(
     idem_key: str,
     description: str,
     client: ClientInfo,
+    supplier_id: uuid.UUID | None = None,
+    invoice_id: uuid.UUID | None = None,
 ) -> tuple[Payment, str, bool]:
     """Create a gateway payment and return (payment, redirect_url, created)."""
     existing = db.execute(
@@ -397,6 +399,7 @@ def start_payment(
             existing.purpose == purpose
             and existing.amount == amount
             and existing.booking_id == (booking.id if booking else None)
+            and existing.subscription_invoice_id == invoice_id
         )
         if not same:
             raise Conflict(
@@ -432,6 +435,8 @@ def start_payment(
         agency_id=agency_id,
         user_id=payer,
         booking_id=booking.id if booking else None,
+        supplier_id=supplier_id,
+        subscription_invoice_id=invoice_id,
         amount=amount,
         currency=currency,
         gateway=init.gateway,
@@ -588,6 +593,11 @@ def _post_succeeded(db: Session, p: Payment) -> None:
                 data={"payment_id": p.id, "amount": p.amount},
             )
         return
+    if p.purpose == "subscription":
+        from app.modules.subscriptions import service as subscriptions  # noqa: PLC0415
+
+        subscriptions.on_gateway_payment(db, p)
+        return
 
     assert p.booking_id is not None
     b = db.execute(select(Booking).where(Booking.id == p.booking_id).with_for_update()).scalar_one()
@@ -653,6 +663,10 @@ def _post_succeeded(db: Session, p: Payment) -> None:
 
 def payment_return_url(p: Payment) -> str:
     s = get_settings()
+    if p.purpose == "subscription":
+        base = f"{s.agency_app_url.rstrip('/')}"
+        page = "/supplier/subscription" if p.supplier_id else "/subscription"
+        return f"{base}{page}?payment={p.id}"
     if p.purpose == "wallet_topup":
         return f"{s.agency_app_url.rstrip('/')}/finance?payment={p.id}"
     if p.agency_id is not None:

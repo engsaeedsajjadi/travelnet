@@ -14,6 +14,7 @@ from app.modules.catalog.models import (
     TransferDetails,
     TravelProduct,
 )
+from app.modules.crm.models import CrmActivity, CrmContact, CrmCustomer
 from app.modules.finance.models import (
     JournalEntry,
     JournalLine,
@@ -42,6 +43,11 @@ from app.modules.marketplace.models import (
     RfqOffer,
 )
 from app.modules.reference.models import City, Province
+from app.modules.subscriptions.models import (
+    Subscription,
+    SubscriptionInvoice,
+    SubscriptionPlan,
+)
 from app.modules.suppliers.models import (
     ProviderConnection,
     Supplier,
@@ -50,6 +56,7 @@ from app.modules.suppliers.models import (
     SupplierDocument,
     SupplierUser,
 )
+from app.modules.support.models import Dispute, DisputeEvidence, SupportMessage, SupportTicket
 from app.modules.system.models import AuditLog
 
 __all__ = [
@@ -64,6 +71,11 @@ __all__ = [
     "BookingPassenger",
     "BusDetails",
     "City",
+    "CrmActivity",
+    "CrmContact",
+    "CrmCustomer",
+    "Dispute",
+    "DisputeEvidence",
     "FlightDetails",
     "HotelDetails",
     "Inventory",
@@ -87,12 +99,17 @@ __all__ = [
     "RfqOffer",
     "Role",
     "RolePermission",
+    "Subscription",
+    "SubscriptionInvoice",
+    "SubscriptionPlan",
     "Supplier",
     "SupplierCapability",
     "SupplierContract",
     "SupplierDocument",
     "SupplierPayout",
     "SupplierUser",
+    "SupportMessage",
+    "SupportTicket",
     "TourDetails",
     "TrainDetails",
     "TransferDetails",

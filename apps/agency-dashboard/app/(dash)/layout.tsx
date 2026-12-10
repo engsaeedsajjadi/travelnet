@@ -5,7 +5,11 @@ import { AGENCY_STATUS, Badge, Skeleton } from "@travelnet/ui";
 import { DashboardShell, type NavItem } from "@travelnet/ui/app";
 import {
   Bell,
+  BadgeCheck,
   Building,
+  Contact,
+  Gavel,
+  LifeBuoy,
   FileQuestion,
   GitBranch,
   Handshake,
@@ -34,6 +38,10 @@ const NAV: NavItem[] = [
   { href: "/marketplace/rfqs", label: "استعلام‌ها", icon: FileQuestion },
   { href: "/bookings", label: "رزروها", icon: Ticket },
   { href: "/finance", label: "کیف پول و پرداخت‌ها", icon: Wallet },
+  { href: "/crm", label: "مشتریان (CRM)", icon: Contact },
+  { href: "/support", label: "پشتیبانی", icon: LifeBuoy },
+  { href: "/disputes", label: "اعتراض‌ها", icon: Gavel },
+  { href: "/subscription", label: "اشتراک", icon: BadgeCheck },
   { href: "/notifications", label: "اعلان‌ها", icon: Bell },
   { href: "/supplier", label: "پنل تأمین‌کننده", icon: Package },
 ];

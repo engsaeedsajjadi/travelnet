@@ -81,7 +81,8 @@ class JournalEntry(UUIDPk, Base):
         UniqueConstraint("source_key"),
         CheckConstraint(
             "kind IN ('wallet_topup','booking_payment','overpayment','recognition',"
-            "'booking_refund','gateway_refund','psp_settlement','supplier_payout')",
+            "'booking_refund','gateway_refund','psp_settlement','supplier_payout',"
+            "'subscription_payment','dispute_refund')",
             name="kind_valid",
         ),
         Index("ix_journal_entries_booking", "booking_id"),
@@ -138,14 +139,18 @@ class Payment(UUIDPk, Base):
         UniqueConstraint("reference"),
         UniqueConstraint("gateway", "gateway_ref"),
         UniqueConstraint("created_by", "idempotency_key"),
-        CheckConstraint("purpose IN ('wallet_topup','booking')", name="purpose_valid"),
+        CheckConstraint(
+            "purpose IN ('wallet_topup','booking','subscription')", name="purpose_valid"
+        ),
         CheckConstraint(
             "status IN ('pending','succeeded','failed','cancelled')", name="status_valid"
         ),
         CheckConstraint("amount > 0", name="amount_positive"),
         CheckConstraint(
             "(purpose = 'wallet_topup' AND agency_id IS NOT NULL AND booking_id IS NULL) OR "
-            "(purpose = 'booking' AND booking_id IS NOT NULL)",
+            "(purpose = 'booking' AND booking_id IS NOT NULL) OR "
+            "(purpose = 'subscription' AND subscription_invoice_id IS NOT NULL "
+            "AND booking_id IS NULL AND (agency_id IS NULL OR supplier_id IS NULL))",
             name="purpose_target",
         ),
         Index("ix_payments_agency", "agency_id", "created_at"),
@@ -163,6 +168,13 @@ class Payment(UUIDPk, Base):
     )
     booking_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("bookings.id", ondelete="RESTRICT")
+    )
+    # Subscription payments (Phase 7): the paying supplier, if any, and the invoice.
+    supplier_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="RESTRICT")
+    )
+    subscription_invoice_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("subscription_invoices.id", ondelete="RESTRICT")
     )
     amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)

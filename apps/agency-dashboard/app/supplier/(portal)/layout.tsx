@@ -4,10 +4,13 @@ import { isApiError } from "@travelnet/contracts";
 import { Badge, ErrorState, Skeleton, SUPPLIER_STATUS } from "@travelnet/ui";
 import { DashboardShell, errorMessage, type NavItem } from "@travelnet/ui/app";
 import {
+  BadgeCheck,
   Bell,
   FileQuestion,
+  Gavel,
   Handshake,
   LayoutDashboard,
+  LifeBuoy,
   Package,
   Plug,
   Ticket,
@@ -24,6 +27,9 @@ const NAV: NavItem[] = [
   { href: "/supplier/finance", label: "مالی و تسویه", icon: Wallet },
   { href: "/supplier/rfqs", label: "استعلام‌ها و پیشنهادها", icon: FileQuestion },
   { href: "/supplier/partnerships", label: "همکاری با آژانس‌ها", icon: Handshake },
+  { href: "/supplier/disputes", label: "اعتراض‌ها", icon: Gavel },
+  { href: "/supplier/support", label: "پشتیبانی", icon: LifeBuoy },
+  { href: "/supplier/subscription", label: "اشتراک", icon: BadgeCheck },
   { href: "/supplier/notifications", label: "اعلان‌ها", icon: Bell },
   { href: "/supplier/connections", label: "اتصال API", icon: Plug },
 ];

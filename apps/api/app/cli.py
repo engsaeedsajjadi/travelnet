@@ -4,6 +4,7 @@
     python -m app.cli sms-test --mobile 09120000000
     python -m app.cli expire-bookings   # run every few minutes (cron / scheduler)
     python -m app.cli process-refunds   # execute pending gateway refunds (cron)
+    python -m app.cli run-subscriptions # renewals, past-due and expiry (cron, hourly)
 
 Creates (or promotes) a user and grants a platform role. The user must enrol TOTP MFA
 (POST /api/v1/auth/mfa/setup + /enable) before any admin endpoint will accept them.
@@ -95,6 +96,17 @@ def process_refunds() -> tuple[int, int]:
     return ok, failed
 
 
+def run_subscriptions() -> int:
+    """Apply due subscription transitions (renewal invoices, past due, expiry, cancel at
+    period end). Idempotent; returns how many subscriptions changed status."""
+    from app.core.db import DbContext, apply_context  # noqa: PLC0415
+    from app.modules.subscriptions.service import run_due  # noqa: PLC0415
+
+    with get_sessionmaker()() as db, db.begin():
+        apply_context(db, DbContext(is_platform=True))
+        return run_due(db)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="travelnet")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -105,7 +117,10 @@ def main() -> None:
     t.add_argument("--mobile", required=True)
     sub.add_parser("expire-bookings")
     sub.add_parser("process-refunds")
+    sub.add_parser("run-subscriptions")
     args = parser.parse_args()
+    if args.cmd == "run-subscriptions":
+        print(f"Subscriptions changed: {run_subscriptions()}.")
     if args.cmd == "process-refunds":
         ok, failed = process_refunds()
         print(f"Refunds: {ok} succeeded, {failed} failed.")

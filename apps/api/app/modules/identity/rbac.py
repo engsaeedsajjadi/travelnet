@@ -25,6 +25,8 @@ class P(StrEnum):
     AGENCY_MARKETPLACE_READ = "agency.marketplace.read"
     AGENCY_PARTNERSHIPS_MANAGE = "agency.partnerships.manage"
     AGENCY_RFQ_MANAGE = "agency.rfq.manage"
+    AGENCY_SUBSCRIPTION_MANAGE = "agency.subscription.manage"
+    AGENCY_SUPPORT_MANAGE = "agency.support.manage"
     # supplier scope
     SUPPLIER_READ = "supplier.read"
     SUPPLIER_UPDATE = "supplier.update"
@@ -38,6 +40,8 @@ class P(StrEnum):
     SUPPLIER_OFFERS_MANAGE = "supplier.offers.manage"
     SUPPLIER_BOOKINGS_MANAGE = "supplier.bookings.manage"
     SUPPLIER_FINANCE_READ = "supplier.finance.read"
+    SUPPLIER_SUBSCRIPTION_MANAGE = "supplier.subscription.manage"
+    SUPPLIER_SUPPORT_MANAGE = "supplier.support.manage"
     # platform scope
     ADMIN_USERS_READ = "admin.users.read"
     ADMIN_USERS_MANAGE = "admin.users.manage"
@@ -53,6 +57,9 @@ class P(StrEnum):
     ADMIN_INTEGRATIONS_READ = "admin.integrations.read"
     ADMIN_MARKETPLACE_READ = "admin.marketplace.read"
     ADMIN_BOOKINGS_READ = "admin.bookings.read"
+    ADMIN_PLANS_MANAGE = "admin.plans.manage"
+    ADMIN_SUPPORT_MANAGE = "admin.support.manage"
+    ADMIN_DISPUTES_MANAGE = "admin.disputes.manage"
 
 
 PLATFORM_PERMISSIONS = {p for p in P if p.value.startswith("admin.")}
@@ -89,6 +96,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.AGENCY_MARKETPLACE_READ,
             P.AGENCY_PARTNERSHIPS_MANAGE,
             P.AGENCY_RFQ_MANAGE,
+            P.AGENCY_SUBSCRIPTION_MANAGE,
+            P.AGENCY_SUPPORT_MANAGE,
         ],
     ),
     "agency_agent": (
@@ -102,6 +111,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.AGENCY_CRM_MANAGE,
             P.AGENCY_MARKETPLACE_READ,
             P.AGENCY_RFQ_MANAGE,
+            P.AGENCY_SUPPORT_MANAGE,
         ],
     ),
     "agency_accountant": (
@@ -113,6 +123,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.AGENCY_MEMBERS_READ,
             P.AGENCY_FINANCE_READ,
             P.AGENCY_FINANCE_MANAGE,
+            P.AGENCY_SUBSCRIPTION_MANAGE,
+            P.AGENCY_SUPPORT_MANAGE,
         ],
     ),
     "platform_super_admin": (
@@ -136,6 +148,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_INTEGRATIONS_READ,
             P.ADMIN_MARKETPLACE_READ,
             P.ADMIN_BOOKINGS_READ,
+            P.ADMIN_SUPPORT_MANAGE,
         ],
     ),
     "platform_finance": (
@@ -148,6 +161,9 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_AUDIT_READ,
             P.ADMIN_SUPPLIERS_READ,
             P.ADMIN_CONTRACTS_MANAGE,
+            P.ADMIN_PLANS_MANAGE,
+            P.ADMIN_DISPUTES_MANAGE,
+            P.ADMIN_BOOKINGS_READ,
         ],
     ),
     "platform_support": (
@@ -160,6 +176,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.ADMIN_SUPPLIERS_READ,
             P.ADMIN_MARKETPLACE_READ,
             P.ADMIN_BOOKINGS_READ,
+            P.ADMIN_SUPPORT_MANAGE,
         ],
     ),
     "supplier_owner": (
@@ -183,6 +200,8 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.SUPPLIER_OFFERS_MANAGE,
             P.SUPPLIER_BOOKINGS_MANAGE,
             P.SUPPLIER_FINANCE_READ,
+            P.SUPPLIER_SUBSCRIPTION_MANAGE,
+            P.SUPPLIER_SUPPORT_MANAGE,
         ],
     ),
     "supplier_operator": (
@@ -193,6 +212,7 @@ SYSTEM_ROLES: dict[str, tuple[str, str, str, list[P]]] = {
             P.SUPPLIER_READ,
             P.SUPPLIER_INVENTORY_MANAGE,
             P.SUPPLIER_BOOKINGS_MANAGE,
+            P.SUPPLIER_SUPPORT_MANAGE,
         ],
     ),
 }
