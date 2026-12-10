@@ -95,13 +95,12 @@ erDiagram
 | inventory | Units per product/unit/date | unique (product, unit, date) nulls not distinct; held+sold≤total | via product |
 | inventory_history | Append-only inventory ledger | change_type check | yes; no UPDATE/DELETE grant |
 | pricing_rules | Price per pax type/unit/channel/date range | amount ≥ 0 bigint, ISO currency | via product |
-
-| partnerships | Agency↔supplier relationship; `commission_bps` set by supplier; unique (agency, supplier); versioned |
-| rfqs | Agency request for quotation; audience all/partners/supplier; status open/awarded/cancelled |
-| rfq_offers | Supplier offer; current terms = latest revision; partial unique indexes for live/accepted |
-| offer_revisions | Append-only negotiation rounds (offer / counter / agree), no UPDATE/DELETE grant |
-| price_locks | Negotiated price awaiting a Phase 5 booking; not a reservation |
-| notifications | In-app notifications for exactly one recipient (agency, supplier or user) |
+| partnerships | Agency↔supplier relationship; commission set by supplier | unique (agency, supplier), status/commission checks, version | yes (either party, platform) |
+| rfqs | Agency request for quotation | audience/target, pax > 0, award consistency checks | yes (agency; matching suppliers; platform) |
+| rfq_offers | Supplier offer; current terms = latest revision | partial unique: one live per supplier, one accepted per RFQ | yes (both parties); no DELETE grant |
+| offer_revisions | Append-only negotiation rounds | unique (offer, round), action/side checks | yes; no UPDATE/DELETE grant |
+| price_locks | Negotiated price awaiting a booking (not a reservation) | unique offer, amount > 0 | yes (both parties read, agency writes) |
+| notifications | In-app notification for one recipient | exactly one of agency/supplier/user | yes (recipient) |
 
 ## RLS helper functions
 
