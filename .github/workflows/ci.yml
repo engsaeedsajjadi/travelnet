@@ -132,5 +132,9 @@ jobs:
         run: |
           docker compose up -d
           for i in $(seq 1 30); do curl -fs http://localhost:8080/login >/dev/null && break; sleep 3; done
-          docker compose exec -T api python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/readyz').read())"
+          for i in $(seq 1 30); do
+            docker compose exec -T api python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/readyz').read())" && ok=1 && break
+            sleep 3
+          done
+          [ "${ok:-}" = 1 ] || { docker compose logs api; exit 1; }
           docker compose down -v
