@@ -66,14 +66,32 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - E2E: 16 passed (Playwright, desktop + mobile, production builds)
 - Live smoke: OTP login → supplier registration → admin MFA → verify → contract → hotel product → inventory → price → submit → publish → public search → quote (2 adults × 3,200,000 toman)
 
-## Next: Phase 4 — Marketplace (exact tasks)
+## Phase 4 — Marketplace [x]
 
-1. B2B marketplace listing for agencies (published `b2b` + `public` products, agency context visibility already enforced by RLS).
-2. Partnerships between agencies and suppliers (request/accept, per-partner commission/markup).
-3. RFQ: agency creates a request (service, route/city, dates, pax, budget), visible to matching suppliers.
-4. Offers and counter-offers with expiry; acceptance creates a locked price reference for Phase 5 booking.
-5. Notifications outbox (in-app) for RFQ/offer events.
-6. Tests: tenant scoping of RFQs/offers, state machine, expiry, concurrent accept.
-7. UI: agency marketplace + RFQ inbox, supplier offer inbox.
+- [x] Migration `e5a7mk000004`: partnerships, rfqs, rfq_offers, offer_revisions (append-only), price_locks, notifications; FORCE RLS on all; new permissions agency.marketplace.read / agency.partnerships.manage / agency.rfq.manage / supplier.partnerships.manage / supplier.offers.manage / admin.marketplace.read
+- [x] B2B listing for verified agencies: public + b2b products, plus private products of suppliers with an active partnership (enforced in the `travel_products` RLS policy); b2b-channel quote (not final)
+- [x] Partnerships: agency request or supplier invite, accept / reject / cancel / terminate, supplier-set commission (basis points, optimistic version check), re-request after closure; directories show public fields only
+- [x] RFQs: audience all / partners / one supplier; matching (capability, partnership, target) is decided by RLS; deadline 30 min–30 days; Tehran-date validation
+- [x] Offers: one live offer per supplier per RFQ; counter-offers both ways, supplier "agree", round numbers guard against stale actions, 20-round cap, validity expiry (lazy, re-checked under lock), withdraw / reject
+- [x] Award: agency locks RFQ then offer, accepts, declines competitors and creates a price lock (amount, pax, dates; explicitly not a booking). DB guarantees one accepted offer per RFQ (tested with 4 concurrent accepts)
+- [x] In-app notifications for every partnership / RFQ / offer event, mark read
+- [x] UI: agency marketplace, supplier directory, partnerships, RFQ list/create/detail with negotiation, notifications; supplier RFQ inbox, offer form, negotiation, partnerships with invite + commission, notifications; admin read-only marketplace page
+- [ ] Notification delivery over SMS / e-mail → Phase 7/9 (`channel` column reserved)
+
+## Test results (2026-12-10, Phase 4)
+
+- API: 121 passed (11 new marketplace tests: tenant isolation incl. raw RLS, audiences, negotiation, expiry, cancel, concurrent award); ruff, mypy --strict, `alembic check` clean; migration downgrade/upgrade round trip OK
+- Frontend unit: 35 passed (Vitest); E2E agency + admin: 8 passed
+- Live smoke (dev DB, data labelled «داده آزمون»): partnership at 3.5% → private product appears in the agency marketplace → RFQ for 40 guests → offer 85M → counter 80M → supplier agrees → agency accepts in the UI → price lock shown with "not yet a booking" notice
+
+## Next: Phase 5 — Booking (exact tasks)
+
+1. bookings + booking_items + passengers (encrypted national ID / passport), booking state machine (draft → pending_supplier → confirmed / rejected / cancelled / expired).
+2. Create a booking from a catalogue quote (re-price, inventory hold with expiry) or by consuming an active price lock.
+3. Supplier confirmation flow for request-mode products; instant-mode only through a verified adapter, never simulated as confirmed.
+4. Idempotency-Key handling for booking creation; hold expiry job releases inventory.
+5. Cancellation using product cancellation rules (penalty in basis points, integer rials).
+6. Payment is NOT confirmation: payment intent recorded separately (Phase 6 settles).
+7. Tests: oversell under concurrency, idempotent retries, expiry release, tenant scoping; UI for agency bookings and supplier confirmations.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

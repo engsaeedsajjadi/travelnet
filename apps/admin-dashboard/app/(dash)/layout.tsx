@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Building2,
   Factory,
+  Handshake,
   LayoutDashboard,
   PackageCheck,
   Plug,
@@ -22,6 +23,7 @@ const NAV: NavItem[] = [
   { href: "/agencies", label: "احراز آژانس‌ها", icon: Building2 },
   { href: "/suppliers", label: "تأمین‌کنندگان و قراردادها", icon: Factory },
   { href: "/catalog", label: "بررسی محصولات", icon: PackageCheck },
+  { href: "/marketplace", label: "بازارگاه و استعلام‌ها", icon: Handshake },
   { href: "/integrations", label: "یکپارچه‌سازی‌ها", icon: Plug },
   { href: "/users", label: "مدیریت کاربران", icon: Users },
   { href: "/audit", label: "گزارش‌های ممیزی", icon: ScrollText },

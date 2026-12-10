@@ -48,3 +48,15 @@ export const SUPPLIER_ROLE_LABELS: Record<string, string> = {
   supplier_manager: "مدیر محصولات",
   supplier_operator: "کارشناس موجودی",
 };
+
+export type Partnership = Schemas["PartnershipOut"];
+export type SupplierDirectoryEntry = Schemas["SupplierDirectoryOut"];
+export type AgencyDirectoryEntry = Schemas["AgencyDirectoryOut"];
+export type Rfq = Schemas["RfqOut"];
+export type RfqDetail = Schemas["RfqDetailOut"];
+export type SupplierRfq = Schemas["SupplierRfqOut"];
+export type Offer = Schemas["OfferOut"];
+export type PriceLock = Schemas["PriceLockOut"];
+export type Notification = Schemas["NotificationOut"];
+export type NotificationPage = Schemas["NotificationPage"];
+export type AcceptOut = Schemas["AcceptOut"];

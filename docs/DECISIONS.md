@@ -102,3 +102,18 @@ app.is_platform = 'on'`. Services additionally filter by agency explicitly (defe
   `APP_ENV=production`.
 - Supplier credentials are encrypted with AES-256-GCM under `CREDENTIALS_KEK`, with the row
   identity as associated data, and are never returned or logged.
+
+## ADR-013 Marketplace tenancy and RLS without recursion
+
+- Every marketplace row carries both `agency_id` and `supplier_id` (copied from the RFQ when an offer is created). Policies compare these columns directly, so `rfqs` can reference `rfq_offers` in its policy while `rfq_offers` never references `rfqs` in USING; Postgres would otherwise report infinite recursion.
+- Which supplier sees an RFQ is decided by RLS (capability, active partnership, or explicit target), not by application filters.
+- Suppliers may read verified agencies (new `marketplace_directory` policy) and anyone may read capabilities of verified suppliers. The API only returns public fields (name, province, city); legal identifiers are never selected in supplier context.
+- Cross-tenant notifications are written with a Core INSERT without RETURNING (same pattern as audit logs); the insert policy only requires an authenticated context.
+
+## ADR-014 Negotiation and award
+
+- The agency always makes the final award. A supplier who agrees to a counter-offer returns the offer to the agency at that amount. Reason: suppliers have no UPDATE right on RFQs, so lock order is always RFQ → offer and only the agency side takes the RFQ lock (no deadlock cycle).
+- Each action carries the `round` the caller saw; a mismatch is `409 stale_round`.
+- Expiry is applied lazily at the start of every marketplace request and re-checked under the row lock; no background job is needed for correctness.
+- Award creates a `price_lock` (valid until the supplier's validity). It reserves no inventory and confirms nothing; Phase 5 consumes it when creating a booking.
+- Partial unique indexes enforce one live offer per supplier per RFQ and one accepted offer per RFQ.

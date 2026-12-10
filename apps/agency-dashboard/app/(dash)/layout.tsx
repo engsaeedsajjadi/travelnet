@@ -3,7 +3,19 @@
 import { isApiError } from "@travelnet/contracts";
 import { AGENCY_STATUS, Badge, Skeleton } from "@travelnet/ui";
 import { DashboardShell, type NavItem } from "@travelnet/ui/app";
-import { Building, GitBranch, LayoutDashboard, Package, ScrollText, Users } from "lucide-react";
+import {
+  Bell,
+  Building,
+  FileQuestion,
+  GitBranch,
+  Handshake,
+  LayoutDashboard,
+  Package,
+  ScrollText,
+  Store,
+  Truck,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useCurrentAgency } from "@/lib/use-agency";
@@ -14,6 +26,11 @@ const NAV: NavItem[] = [
   { href: "/branches", label: "شعب", icon: GitBranch },
   { href: "/team", label: "کارکنان و نقش‌ها", icon: Users },
   { href: "/audit", label: "گزارش فعالیت‌ها", icon: ScrollText },
+  { href: "/marketplace", label: "بازارگاه B2B", icon: Store, exact: true },
+  { href: "/marketplace/suppliers", label: "تأمین‌کنندگان", icon: Truck },
+  { href: "/marketplace/partnerships", label: "همکاری‌ها", icon: Handshake },
+  { href: "/marketplace/rfqs", label: "استعلام‌ها", icon: FileQuestion },
+  { href: "/notifications", label: "اعلان‌ها", icon: Bell },
   { href: "/supplier", label: "پنل تأمین‌کننده", icon: Package },
 ];
 

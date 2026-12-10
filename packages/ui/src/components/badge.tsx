@@ -56,3 +56,30 @@ export const SERVICE_LABELS: Record<string, string> = {
   tour: "تور",
   transfer: "ترانسفر",
 };
+
+type Tone = keyof typeof tones;
+
+/** Marketplace states. */
+export const PARTNERSHIP_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending: { label: "در انتظار پاسخ", tone: "warning" },
+  active: { label: "فعال", tone: "success" },
+  rejected: { label: "رد شده", tone: "danger" },
+  cancelled: { label: "لغو شده", tone: "neutral" },
+  terminated: { label: "خاتمه‌یافته", tone: "neutral" },
+};
+
+export const RFQ_STATUS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "باز", tone: "info" },
+  awarded: { label: "واگذار شده", tone: "success" },
+  cancelled: { label: "لغو شده", tone: "neutral" },
+};
+
+export const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending_agency: { label: "در انتظار آژانس", tone: "warning" },
+  pending_supplier: { label: "در انتظار تأمین‌کننده", tone: "info" },
+  accepted: { label: "پذیرفته شده", tone: "success" },
+  rejected: { label: "رد شده", tone: "danger" },
+  declined: { label: "بسته شد", tone: "neutral" },
+  withdrawn: { label: "پس گرفته شد", tone: "neutral" },
+  expired: { label: "منقضی", tone: "neutral" },
+};

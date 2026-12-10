@@ -16,3 +16,6 @@ export type Product = Schemas["ProductOut"];
 export type DocumentRow = Schemas["DocumentOut"];
 export type Connection = Schemas["ConnectionOut"];
 export type Integrations = Schemas["IntegrationsOut"];
+export type Rfq = Schemas["RfqOut"];
+export type RfqDetail = Schemas["RfqDetailOut"];
+export type Partnership = Schemas["PartnershipOut"];

@@ -50,6 +50,22 @@ erDiagram
   cities ||--o{ hotel_details : located
 ```
 
+## ERD (Phase 4: marketplace)
+
+```mermaid
+erDiagram
+  agencies ||--o{ partnerships : ""
+  suppliers ||--o{ partnerships : ""
+  agencies ||--o{ rfqs : creates
+  rfqs ||--o{ rfq_offers : receives
+  suppliers ||--o{ rfq_offers : makes
+  rfq_offers ||--o{ offer_revisions : "append-only history"
+  rfq_offers ||--o| price_locks : "on award"
+  rfqs |o--o| rfq_offers : awarded_offer_id
+  agencies ||--o{ notifications : ""
+  suppliers ||--o{ notifications : ""
+```
+
 ## Data dictionary
 
 | Table                                  | Purpose                                        | Key constraints                                                 | RLS                                          |
@@ -79,6 +95,13 @@ erDiagram
 | inventory | Units per product/unit/date | unique (product, unit, date) nulls not distinct; held+sold≤total | via product |
 | inventory_history | Append-only inventory ledger | change_type check | yes; no UPDATE/DELETE grant |
 | pricing_rules | Price per pax type/unit/channel/date range | amount ≥ 0 bigint, ISO currency | via product |
+
+| partnerships | Agency↔supplier relationship; `commission_bps` set by supplier; unique (agency, supplier); versioned |
+| rfqs | Agency request for quotation; audience all/partners/supplier; status open/awarded/cancelled |
+| rfq_offers | Supplier offer; current terms = latest revision; partial unique indexes for live/accepted |
+| offer_revisions | Append-only negotiation rounds (offer / counter / agree), no UPDATE/DELETE grant |
+| price_locks | Negotiated price awaiting a Phase 5 booking; not a reservation |
+| notifications | In-app notifications for exactly one recipient (agency, supplier or user) |
 
 ## RLS helper functions
 
