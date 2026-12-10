@@ -766,6 +766,29 @@
         "title": "AuditLogOut",
         "type": "object"
       },
+      "AvailabilityOut": {
+        "properties": {
+          "available_units": {
+            "title": "Available Units",
+            "type": "integer"
+          },
+          "unit_code": {
+            "title": "Unit Code",
+            "type": "string"
+          },
+          "unit_name": {
+            "title": "Unit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_code",
+          "unit_name",
+          "available_units"
+        ],
+        "title": "AvailabilityOut",
+        "type": "object"
+      },
       "Body_upload_agency_document_api_v1_agencies_current_documents_post": {
         "properties": {
           "file": {
@@ -13043,6 +13066,85 @@
           }
         ],
         "summary": "B2B Product",
+        "tags": [
+          "marketplace"
+        ]
+      }
+    },
+    "/api/v1/marketplace/products/{product_id}/availability": {
+      "get": {
+        "description": "Units with TravelNet-managed capacity on a date. An empty list means the supplier\nchecks availability itself when confirming the booking request.",
+        "operationId": "b2b_availability_api_v1_marketplace_products__product_id__availability_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "service_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Service Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agency-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agency-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityOut"
+                  },
+                  "title": "Response B2B Availability Api V1 Marketplace Products  Product Id  Availability Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "B2B Availability",
         "tags": [
           "marketplace"
         ]

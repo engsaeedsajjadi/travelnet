@@ -1270,6 +1270,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marketplace/products/{product_id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * B2B Availability
+         * @description Units with TravelNet-managed capacity on a date. An empty list means the supplier
+         *     checks availability itself when confirming the booking request.
+         */
+        get: operations["b2b_availability_api_v1_marketplace_products__product_id__availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marketplace/products/{product_id}/quote": {
         parameters: {
             query?: never;
@@ -2414,6 +2435,15 @@ export interface components {
             target_id: string | null;
             /** Target Type */
             target_type: string | null;
+        };
+        /** AvailabilityOut */
+        AvailabilityOut: {
+            /** Available Units */
+            available_units: number;
+            /** Unit Code */
+            unit_code: string;
+            /** Unit Name */
+            unit_name: string;
         };
         /** Body_upload_agency_document_api_v1_agencies_current_documents_post */
         Body_upload_agency_document_api_v1_agencies_current_documents_post: {
@@ -7491,6 +7521,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    b2b_availability_api_v1_marketplace_products__product_id__availability_get: {
+        parameters: {
+            query: {
+                service_date: string;
+            };
+            header?: {
+                "X-Agency-ID"?: string | null;
+            };
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"][];
                 };
             };
             /** @description Validation Error */

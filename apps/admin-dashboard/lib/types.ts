@@ -19,3 +19,5 @@ export type Integrations = Schemas["IntegrationsOut"];
 export type Rfq = Schemas["RfqOut"];
 export type RfqDetail = Schemas["RfqDetailOut"];
 export type Partnership = Schemas["PartnershipOut"];
+export type Booking = Schemas["BookingOut"];
+export type BookingSummary = Schemas["BookingSummaryOut"];

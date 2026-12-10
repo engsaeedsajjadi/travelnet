@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  isValidIranNationalId,
+  isValidPassportNumber,
   formatJalaliDate,
   formatMoney,
   normalizeIrMobile,
@@ -79,5 +81,19 @@ describe("jalali conversion", () => {
         });
       }
     }
+  });
+});
+
+describe("identity documents", () => {
+  it("checks the national ID check digit", () => {
+    expect(isValidIranNationalId("0499370899")).toBe(true);
+    expect(isValidIranNationalId("۰۴۹۹۳۷۰۸۹۹")).toBe(true);
+    expect(isValidIranNationalId("0499370898")).toBe(false);
+    expect(isValidIranNationalId("1111111111")).toBe(false);
+    expect(isValidIranNationalId("12345")).toBe(false);
+  });
+  it("checks passport numbers", () => {
+    expect(isValidPassportNumber("x12345678")).toBe(true);
+    expect(isValidPassportNumber("AB-123")).toBe(false);
   });
 });

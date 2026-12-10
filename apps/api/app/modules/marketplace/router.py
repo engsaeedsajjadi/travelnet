@@ -20,6 +20,8 @@ from app.core.auth import (
 from app.core.db import get_db
 from app.core.errors import NotFound
 from app.core.pagination import Page, PageParams, page_params
+from app.modules.bookings import service as booking_service
+from app.modules.bookings.schemas import AvailabilityOut
 from app.modules.catalog import service as catalog_service
 from app.modules.catalog.models import TravelProduct
 from app.modules.catalog.router import SERVICE_PATTERN, filter_products, page_products
@@ -153,6 +155,18 @@ def b2b_quote(
         channel="b2b",
         pax={"adult": adults, "child": children, "infant": infants, "unit": units},
     )
+
+
+@marketplace_router.get("/products/{product_id}/availability", response_model=list[AvailabilityOut])
+def b2b_availability(
+    product_id: uuid.UUID,
+    service_date: date,
+    t: TenantContext = Depends(require_verified_agency(P.AGENCY_MARKETPLACE_READ)),
+    db: Session = Depends(get_db),
+) -> list[AvailabilityOut]:
+    """Units with TravelNet-managed capacity on a date. An empty list means the supplier
+    checks availability itself when confirming the booking request."""
+    return booking_service.availability(db, _b2b_product(db, product_id), service_date)
 
 
 @marketplace_router.get("/suppliers", response_model=Page[SupplierDirectoryOut])

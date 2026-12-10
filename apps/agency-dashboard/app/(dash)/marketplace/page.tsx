@@ -14,6 +14,7 @@ import {
 } from "@travelnet/ui";
 import { api, errorMessage } from "@travelnet/ui/app";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import type { Page, Product } from "@/lib/types";
 import { useCurrentAgency } from "@/lib/use-agency";
@@ -88,6 +89,9 @@ export default function MarketplacePage() {
                 <th className="px-5 py-3 text-start font-medium">تأمین‌کننده</th>
                 <th className="px-5 py-3 text-start font-medium">اعتبار</th>
                 <th className="px-5 py-3 text-start font-medium">دسترسی</th>
+                <th className="px-5 py-3 text-start font-medium">
+                  <span className="sr-only">رزرو</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-border divide-y">
@@ -104,6 +108,14 @@ export default function MarketplacePage() {
                     <Badge tone={VISIBILITY[p.visibility]?.tone ?? "neutral"}>
                       {VISIBILITY[p.visibility]?.label ?? p.visibility}
                     </Badge>
+                  </td>
+                  <td className="px-5 py-3">
+                    <Link
+                      href={`/bookings/new?product=${p.id}`}
+                      className="text-primary font-medium"
+                    >
+                      رزرو
+                    </Link>
                   </td>
                 </tr>
               ))}

@@ -32,9 +32,17 @@ export function setSelectedSupplier(id: string | null): void {
  */
 export async function api<T>(
   path: string,
-  init: { method?: string; body?: unknown; agency?: boolean; supplier?: boolean } = {},
+  init: {
+    method?: string;
+    body?: unknown;
+    agency?: boolean;
+    supplier?: boolean;
+    /** Sent as Idempotency-Key: reuse the same value when retrying the same request. */
+    idempotencyKey?: string;
+  } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
+  if (init.idempotencyKey) headers["idempotency-key"] = init.idempotencyKey;
   const isForm = typeof FormData !== "undefined" && init.body instanceof FormData;
   if (init.body !== undefined && !isForm) headers["content-type"] = "application/json";
   if (init.agency) {
@@ -157,6 +165,18 @@ const MESSAGES: Record<string, string> = {
   round_limit: "به سقف دورهای مذاکره رسیده‌اید.",
   product_mismatch: "محصول انتخابی باید منتشر شده و از همان نوع خدمت باشد.",
   currency_mismatch: "واحد پول محصول با استعلام یکی نیست.",
+  sold_out: "ظرفیت کافی برای این تاریخ باقی نمانده است.",
+  not_available: "برای این واحد و تاریخ ظرفیتی تعریف نشده است.",
+  inventory_mismatch: "ظرفیت این رزرو با موجودی هم‌خوان نیست؛ با پشتیبانی تماس بگیرید.",
+  idempotency_conflict: "این درخواست قبلاً با اطلاعات دیگری ثبت شده است. فرم را دوباره باز کنید.",
+  booking_conflict: "ثبت رزرو هم‌زمان با درخواست دیگری انجام شد. دوباره تلاش کنید.",
+  booking_not_found: "رزرو پیدا نشد.",
+  hold_expired: "مهلت تأیید این رزرو تمام شده است.",
+  too_late: "برای این تاریخ دیگر امکان درخواست رزرو نیست؛ مستقیماً با تأمین‌کننده تماس بگیرید.",
+  price_lock_inactive: "این قیمت قفل‌شده دیگر قابل استفاده نیست.",
+  price_lock_not_found: "قیمت قفل‌شده پیدا نشد.",
+  product_not_found: "محصول پیدا نشد یا برای شما قابل فروش نیست.",
+  supplier_unavailable: "این تأمین‌کننده فعلاً رزرو نمی‌پذیرد.",
 };
 
 export function errorMessage(err: unknown): string {

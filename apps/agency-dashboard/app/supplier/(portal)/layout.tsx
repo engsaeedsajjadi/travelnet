@@ -3,7 +3,15 @@
 import { isApiError } from "@travelnet/contracts";
 import { Badge, ErrorState, Skeleton, SUPPLIER_STATUS } from "@travelnet/ui";
 import { DashboardShell, errorMessage, type NavItem } from "@travelnet/ui/app";
-import { Bell, FileQuestion, Handshake, LayoutDashboard, Package, Plug } from "lucide-react";
+import {
+  Bell,
+  FileQuestion,
+  Handshake,
+  LayoutDashboard,
+  Package,
+  Plug,
+  Ticket,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useCurrentSupplier } from "@/lib/use-supplier";
@@ -11,6 +19,7 @@ import { useCurrentSupplier } from "@/lib/use-supplier";
 const NAV: NavItem[] = [
   { href: "/supplier", label: "نمای کلی تأمین‌کننده", icon: LayoutDashboard, exact: true },
   { href: "/supplier/products", label: "محصولات، ظرفیت و قیمت", icon: Package },
+  { href: "/supplier/bookings", label: "رزروها", icon: Ticket },
   { href: "/supplier/rfqs", label: "استعلام‌ها و پیشنهادها", icon: FileQuestion },
   { href: "/supplier/partnerships", label: "همکاری با آژانس‌ها", icon: Handshake },
   { href: "/supplier/notifications", label: "اعلان‌ها", icon: Bell },

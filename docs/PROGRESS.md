@@ -84,14 +84,37 @@ Last updated: 2026-12-10. Legend: [x] done and verified · [~] partial · [ ] no
 - Frontend unit: 35 passed (Vitest); E2E agency + admin: 8 passed
 - Live smoke (dev DB, data labelled «داده آزمون»): partnership at 3.5% → private product appears in the agency marketplace → RFQ for 40 guests → offer 85M → counter 80M → supplier agrees → agency accepts in the UI → price lock shown with "not yet a booking" notice
 
-## Next: Phase 5 — Booking (exact tasks)
+## Phase 5 — Booking [x]
 
-1. bookings + booking_items + passengers (encrypted national ID / passport), booking state machine (draft → pending_supplier → confirmed / rejected / cancelled / expired).
-2. Create a booking from a catalogue quote (re-price, inventory hold with expiry) or by consuming an active price lock.
-3. Supplier confirmation flow for request-mode products; instant-mode only through a verified adapter, never simulated as confirmed.
-4. Idempotency-Key handling for booking creation; hold expiry job releases inventory.
-5. Cancellation using product cancellation rules (penalty in basis points, integer rials).
-6. Payment is NOT confirmation: payment intent recorded separately (Phase 6 settles).
-7. Tests: oversell under concurrency, idempotent retries, expiry release, tenant scoping; UI for agency bookings and supplier confirmations.
+- [x] Migration `f6b8bk000005`: bookings, booking_items, booking_passengers, booking_events (append-only); FORCE RLS (parties only: agency, supplier, B2C customer, platform); no DELETE on bookings, no UPDATE/DELETE on items/passengers/events; permissions supplier.bookings.manage, admin.bookings.read
+- [x] One booking = one supplier. Created from catalogue items (re-priced server-side: per unit when units are booked, otherwise per passenger; b2b or b2c channel) or by consuming an active price lock
+- [x] States: pending_supplier → confirmed / rejected / cancelled / expired; confirmed → cancelled. Every change writes a booking_event and notifies the other side
+- [x] Confirmation: instant products with TravelNet-managed capacity are confirmed from the supplier's own published allotment (source `allotment`); request-mode products, products without TravelNet capacity and price-lock bookings hold capacity and wait for the supplier (source `supplier`). Nothing is confirmed through an external supplier API (none is connected)
+- [x] Idempotency-Key required on create; same key + same body replays (200), different body → 409 idempotency_conflict; tested with 4 concurrent retries
+- [x] Inventory moved only by atomic conditional UPDATEs (hold → sell, release, unsell) with inventory_history; 12 concurrent bookings on 5 rooms → exactly 5 succeed
+- [x] Hold window: min(BOOKING_HOLD_MINUTES, start of service day in Tehran), at least 15 min; expiry is lazy on reads and via `python -m app.cli expire-bookings` (cron)
+- [x] Cancellation quote/penalty from per-item snapshots of the product's cancellation rules (integer bps; non-refundable or already started = 100%); free while pending. Not final: settlement is Phase 6
+- [x] Passenger documents (Iranian national ID with check digit, or passport) AES-GCM encrypted; responses show last 4 digits; full view is security-audited
+- [x] payment_status stays `unpaid`; payment never confirms a booking
+- [x] B2C: `/me/bookings` for signed-in customers, public products only, B2C price
+- [x] B2B availability endpoint for agencies (`/marketplace/products/{id}/availability`)
+- [x] UI: agency booking form (from marketplace product or RFQ price lock), bookings list/detail with cancellation quote; supplier bookings inbox with confirm/reject; admin read-only bookings page
+- [ ] Customer-facing booking pages on the public web app → Phase 8
+- [ ] Real supplier API confirmation (adapter per supplier) → Phase 9, needs real credentials
+
+## Test results (2026-12-10, Phase 5)
+
+- API: 138 passed (17 new booking tests: allotment/supplier confirmation, reject, validation, RBAC, idempotent replay + concurrent replays, concurrent oversell, hold expiry + CLI, penalties, price lock, B2C, document audit, tenant isolation incl. raw RLS); ruff, mypy, `alembic check` clean
+- Frontend unit: 40 passed; E2E agency + admin: 8 passed
+- Live smoke (dev DB, data labelled «داده آزمون»): instant booking of 2 rooms confirmed from allotment → request booking pending → supplier confirms with its own reference → agency gets cancellation quote (10%) and cancels → admin sees both
+
+## Next: Phase 6 — Finance (exact tasks)
+
+1. Double-entry ledger (accounts, journal entries, lines; integer minor units; balanced-entry DB constraint); agency wallet / credit line.
+2. Payment intents against a booking through the configured gateway adapter (sandbox by default); verify callback server-side and idempotently; a payment never changes booking status.
+3. Commission and supplier payable from contract/partnership bps at confirmation; settlement batches per supplier settlement_days.
+4. Refunds driven by the cancellation penalty snapshot; invoices with Iranian tax fields (to be confirmed with the user's accountant).
+5. Reconciliation report and immutable financial audit trail.
+6. Tests: balanced entries, double-callback idempotency, refund ≤ paid, tenant isolation.
 
 Resume: `cd travelnet && make bootstrap && make db-roles && make migrate && make check`, then start item 1 above.

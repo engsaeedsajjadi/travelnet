@@ -117,3 +117,12 @@ app.is_platform = 'on'`. Services additionally filter by agency explicitly (defe
 - Expiry is applied lazily at the start of every marketplace request and re-checked under the row lock; no background job is needed for correctness.
 - Award creates a `price_lock` (valid until the supplier's validity). It reserves no inventory and confirms nothing; Phase 5 consumes it when creating a booking.
 - Partial unique indexes enforce one live offer per supplier per RFQ and one accepted offer per RFQ.
+
+## ADR-015 Booking engine
+
+- **Allotment confirmation.** An instant-mode product whose capacity is managed in TravelNet is confirmed immediately by selling from that capacity. The supplier published and committed those units itself, so this is a real confirmation (`confirmation_source = allotment`), not a simulated one. Everything else (request mode, no TravelNet capacity, price locks) waits for the supplier (`confirmation_source = supplier`). No external supplier API is called or pretended.
+- **Inventory elevation.** Inventory rows belong to the supplier tenant. The booking service switches to the platform RLS context only inside `inventory_scope`, only around the catalogue's atomic conditional UPDATEs, after the product, price and supplier were checked in the caller's own context. The previous context is restored afterwards.
+- **Idempotency.** The booking row (unique on created_by + Idempotency-Key, with a request hash) is inserted in a savepoint before any inventory moves. A concurrent duplicate blocks on the unique index and then replays the committed booking.
+- **Payment is not confirmation.** `payment_status` is independent of `status`; nothing in Phase 5 moves money.
+- **Snapshots.** Items copy title, price lines and cancellation rules at booking time, so later catalogue edits do not change existing bookings.
+- **Expiry** is lazy (on list/detail reads, `FOR UPDATE SKIP LOCKED`) plus a CLI job for cron; correctness does not depend on the job.

@@ -13,6 +13,7 @@ import {
   Package,
   ScrollText,
   Store,
+  Ticket,
   Truck,
   Users,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const NAV: NavItem[] = [
   { href: "/marketplace/suppliers", label: "تأمین‌کنندگان", icon: Truck },
   { href: "/marketplace/partnerships", label: "همکاری‌ها", icon: Handshake },
   { href: "/marketplace/rfqs", label: "استعلام‌ها", icon: FileQuestion },
+  { href: "/bookings", label: "رزروها", icon: Ticket },
   { href: "/notifications", label: "اعلان‌ها", icon: Bell },
   { href: "/supplier", label: "پنل تأمین‌کننده", icon: Package },
 ];

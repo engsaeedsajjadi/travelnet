@@ -12,6 +12,7 @@ import {
   PackageCheck,
   Plug,
   ScrollText,
+  Ticket,
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ const NAV: NavItem[] = [
   { href: "/suppliers", label: "تأمین‌کنندگان و قراردادها", icon: Factory },
   { href: "/catalog", label: "بررسی محصولات", icon: PackageCheck },
   { href: "/marketplace", label: "بازارگاه و استعلام‌ها", icon: Handshake },
+  { href: "/bookings", label: "رزروها", icon: Ticket },
   { href: "/integrations", label: "یکپارچه‌سازی‌ها", icon: Plug },
   { href: "/users", label: "مدیریت کاربران", icon: Users },
   { href: "/audit", label: "گزارش‌های ممیزی", icon: ScrollText },

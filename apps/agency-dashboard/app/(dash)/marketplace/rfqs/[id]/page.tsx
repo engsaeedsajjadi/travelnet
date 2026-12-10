@@ -19,7 +19,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { OfferCard } from "@/components/offer-card";
 import { AUDIENCE_LABELS, paxSummary } from "@/lib/marketplace";
-import type { AcceptOut, RfqDetail } from "@/lib/types";
+import Link from "next/link";
+import type { AcceptOut, Page, PriceLock, RfqDetail } from "@/lib/types";
 
 export default function AgencyRfqPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +32,14 @@ export default function AgencyRfqPage() {
     refetchInterval: 30_000,
   });
   const [accepted, setAccepted] = useState<AcceptOut | null>(null);
+  const locks = useQuery({
+    queryKey: ["marketplace", "price-locks", "active"],
+    queryFn: () =>
+      api<Page<PriceLock>>("/marketplace/price-locks?status=active&page_size=100", {
+        agency: true,
+      }),
+  });
+  const activeLock = locks.data?.items.find((l) => l.rfq_id === id);
   const cancel = useMutation({
     mutationFn: () =>
       api<RfqDetail>(`/marketplace/rfqs/${id}/cancel`, { method: "POST", body: {}, agency: true }),
@@ -121,6 +130,24 @@ export default function AgencyRfqPage() {
         </div>
       ) : null}
 
+      {activeLock ? (
+        <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 rounded-md border p-4 text-sm">
+          <span>
+            قیمت{" "}
+            <strong>
+              {formatMoney({ amount: activeLock.amount, currency: activeLock.currency })}
+            </strong>{" "}
+            تا {formatJalaliDateTime(activeLock.expires_at)} برای شما قفل است.
+          </span>
+          <Link
+            href={`/bookings/new?lock=${activeLock.id}`}
+            className="bg-primary text-primary-fg rounded-md px-4 py-2 font-medium"
+          >
+            ثبت رزرو با این قیمت
+          </Link>
+        </div>
+      ) : null}
+
       <Card>
         <CardHeader title="پیشنهادها" />
         <CardBody>
@@ -136,7 +163,7 @@ export default function AgencyRfqPage() {
                   key={o.id}
                   offer={o}
                   side="agency"
-                  invalidate={[key, ["marketplace", "rfqs"]]}
+                  invalidate={[key, ["marketplace", "rfqs"], ["marketplace", "price-locks"]]}
                   onAccepted={setAccepted}
                 />
               ))}

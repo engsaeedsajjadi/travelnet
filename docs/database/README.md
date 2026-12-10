@@ -66,6 +66,20 @@ erDiagram
   suppliers ||--o{ notifications : ""
 ```
 
+## ERD (Phase 5: bookings)
+
+```mermaid
+erDiagram
+  agencies ||--o{ bookings : "b2b"
+  users ||--o{ bookings : "b2c customer"
+  suppliers ||--o{ bookings : fulfils
+  price_locks |o--o| bookings : consumed_by
+  bookings ||--|{ booking_items : ""
+  booking_items }o--o| inventory : holds
+  bookings ||--|{ booking_passengers : ""
+  bookings ||--|{ booking_events : "append-only"
+```
+
 ## Data dictionary
 
 | Table                                  | Purpose                                        | Key constraints                                                 | RLS                                          |
@@ -101,6 +115,10 @@ erDiagram
 | offer_revisions | Append-only negotiation rounds | unique (offer, round), action/side checks | yes; no UPDATE/DELETE grant |
 | price_locks | Negotiated price awaiting a booking (not a reservation) | unique offer, amount > 0 | yes (both parties read, agency writes) |
 | notifications | In-app notification for one recipient | exactly one of agency/supplier/user | yes (recipient) |
+| bookings | One reservation with one supplier; status, payment_status (separate), totals in minor units | unique reference, unique (created_by, idempotency_key), unique price_lock_id, b2b⇔agency / b2c⇔customer, confirmed ⇒ confirmed_at, version | yes (parties, platform); no DELETE grant |
+| booking_items | Snapshot of product, price lines and cancellation rules; held_units on inventory | amount ≥ 0, units ≥ 0 | via booking; no UPDATE/DELETE grant |
+| booking_passengers | Passenger with AES-GCM encrypted document; last4 in clear | pax/document type checks | via booking; no UPDATE/DELETE grant |
+| booking_events | Append-only status history with actor side | actor_side check | via booking; no UPDATE/DELETE grant |
 
 ## RLS helper functions
 

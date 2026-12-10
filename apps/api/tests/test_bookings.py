@@ -146,6 +146,8 @@ def world(agency_owner: Any, live_supplier: Any) -> dict[str, Any]:
 def test_instant_booking_is_confirmed_from_allotment(world: dict[str, Any]) -> None:
     sup, a = world["sup"], world["agency"]
     pid, _ = product(sup, world["admin"])
+    r = a.get(f"/marketplace/products/{pid}/availability", params={"service_date": str(DAY)})
+    assert r.json() == [{"unit_code": "DBL", "unit_name": "دوتخته", "available_units": 5}]
     r = book(a, body(pid, n=2, units=2))
     assert r.status_code == 201, r.text
     b = r.json()
@@ -159,6 +161,8 @@ def test_instant_booking_is_confirmed_from_allotment(world: dict[str, Any]) -> N
     assert "document_number" not in p and len(p["document_last4"]) == 4
     inv = inventory(sup, pid)
     assert (inv["sold_units"], inv["held_units"], inv["available_units"]) == (2, 0, 3)
+    r = a.get(f"/marketplace/products/{pid}/availability", params={"service_date": str(DAY)})
+    assert r.json()[0]["available_units"] == 3
     # the supplier is notified and sees it
     note = sup.get("/suppliers/current/notifications").json()["items"][0]
     assert note["kind"] == "booking.confirmed"

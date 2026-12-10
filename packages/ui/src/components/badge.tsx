@@ -74,6 +74,21 @@ export const RFQ_STATUS: Record<string, { label: string; tone: Tone }> = {
   cancelled: { label: "لغو شده", tone: "neutral" },
 };
 
+export const BOOKING_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending_supplier: { label: "در انتظار تأیید تأمین‌کننده", tone: "warning" },
+  confirmed: { label: "تأیید شده", tone: "success" },
+  rejected: { label: "رد شده", tone: "danger" },
+  cancelled: { label: "لغو شده", tone: "neutral" },
+  expired: { label: "منقضی", tone: "neutral" },
+};
+
+export const PAYMENT_STATUS: Record<string, { label: string; tone: Tone }> = {
+  unpaid: { label: "پرداخت نشده", tone: "neutral" },
+  pending: { label: "در حال پرداخت", tone: "info" },
+  paid: { label: "پرداخت شده", tone: "success" },
+  refunded: { label: "بازپرداخت شده", tone: "neutral" },
+};
+
 export const OFFER_STATUS: Record<string, { label: string; tone: Tone }> = {
   pending_agency: { label: "در انتظار آژانس", tone: "warning" },
   pending_supplier: { label: "در انتظار تأمین‌کننده", tone: "info" },

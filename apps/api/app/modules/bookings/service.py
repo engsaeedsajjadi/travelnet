@@ -36,6 +36,7 @@ from app.locale.mobile import InvalidMobile, normalize_ir_mobile
 from app.modules.agencies.models import Agency
 from app.modules.bookings.models import Booking, BookingEvent, BookingItem, BookingPassenger
 from app.modules.bookings.schemas import (
+    AvailabilityOut,
     BookingCreateIn,
     BookingEventOut,
     BookingItemOut,
@@ -321,6 +322,23 @@ def _find_inventory(
     if not candidates:
         raise InvalidState("No capacity for this unit and date", code="not_available")
     return candidates[0]
+
+
+def availability(db: Session, product: TravelProduct, on: date) -> list[AvailabilityOut]:
+    """Bookable units on a date: date-specific capacity wins over undated capacity."""
+    rows = db.execute(select(Inventory).where(Inventory.product_id == product.id)).scalars().all()
+    best: dict[str, Inventory] = {}
+    for r in rows:
+        if r.service_date == on or (r.service_date is None and r.unit_code not in best):
+            best[r.unit_code] = r
+    return [
+        AvailabilityOut(
+            unit_code=r.unit_code,
+            unit_name=r.unit_name,
+            available_units=max(r.total_units - r.held_units - r.sold_units, 0),
+        )
+        for r in sorted(best.values(), key=lambda r: r.unit_code)
+    ]
 
 
 # ---------------------------------------------------------------- create

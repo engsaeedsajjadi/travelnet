@@ -214,6 +214,12 @@ class BookingSummaryOut(BaseModel):
     created_at: datetime
 
 
+class AvailabilityOut(BaseModel):
+    unit_code: str
+    unit_name: str
+    available_units: int
+
+
 class CancellationQuoteOut(BaseModel):
     booking_id: uuid.UUID
     status: str
